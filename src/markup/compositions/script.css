@@ -1,0 +1,8 @@
+.ojs-error {
+    color: var(--text-error);
+    padding: 8px;
+    background: var(--background-secondary);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9em;
+}

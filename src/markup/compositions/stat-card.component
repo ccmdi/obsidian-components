@@ -1,0 +1,15 @@
+<Component name="stat-card">
+ <Arg name="title" type="string" required={true}/>
+ <Arg name="color" type="string" required={true}/>
+ <Arg name="value" type="string" required={true}/>
+ <Arg name="suffix" type="string" default=""/>
+ <Arg name="subtitle" type="string" default=""/>
+ <html:div class="c-card" css:border-left-color={args.color}>
+  <html:strong class="c-card-title" css:color={args.color}>{args.title}</html:strong>
+  <html:br/>
+  <html:span class="c-card-value">{args.value}</html:span>
+  <Choose when={args.suffix != ""}>{" " + args.suffix}</Choose>
+  <html:br/>
+  <html:small class="c-card-subtitle" when={args.subtitle != ""}>{args.subtitle}</html:small>
+ </html:div>
+</Component>

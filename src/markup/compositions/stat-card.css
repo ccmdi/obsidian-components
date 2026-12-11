@@ -1,0 +1,16 @@
+.c-card {
+    background: var(--background-secondary);
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 3px solid var(--interactive-accent);
+}
+.c-card-title {
+    font-size: 0.9em;
+}
+.c-card-value {
+    font-size: 1.4em;
+    font-weight: 600;
+}
+.c-card-subtitle {
+    color: var(--text-muted);
+}

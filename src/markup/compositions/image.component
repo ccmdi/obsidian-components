@@ -1,0 +1,16 @@
+<Component name="image">
+ <Arg name="source" type="any" required={true}/>
+ <Arg name="from" type="string" default=""/>
+ <Arg name="class" type="string"/>
+ <Arg name="alt" type="string"/>
+ <Arg name="referrerpolicy" type="string"/>
+ <Let name="path" value={obsidian:filePath(args.source, args.from)}/>
+ <Choose when={path == null}>
+  <html:img src={obsidian:image(args.source, args.from)} class={args.class} alt={args.alt} referrerpolicy={args.referrerpolicy}/>
+  <Else>
+   <Read name="size" from="obsidian/mediaSize" path={path}/>
+   <html:img src={obsidian:image(args.source, args.from)} class={args.class} alt={args.alt} referrerpolicy={args.referrerpolicy}
+    width={size.width} height={size.height} css:contain={if(size, "size", null)} css:contain-intrinsic-size={if(size, px(size.width) + " " + px(size.height), null)} css:height={if(size, "auto", null)}/>
+  </Else>
+ </Choose>
+</Component>

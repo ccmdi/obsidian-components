@@ -1,0 +1,199 @@
+{
+ "https://cdn.simpleicons.org/github": "<svg role=\"img\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Invented mark</title><path d=\"M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm0 5a5 5 0 1 1 0 10a5 5 0 1 1 0-10z\"/></svg>",
+ "https://api.github.com/graphql": {
+  "data": {
+   "viewer": {
+    "login": "fern-lab",
+    "contributionsCollection": {
+     "contributionCalendar": {
+      "weeks": [
+       {
+        "contributionDays": [
+         {
+          "date": "2031-03-01",
+          "contributionCount": 2
+         },
+         {
+          "date": "2031-03-02",
+          "contributionCount": 0
+         }
+        ]
+       },
+       {
+        "contributionDays": [
+         {
+          "date": "2031-03-03",
+          "contributionCount": 0
+         },
+         {
+          "date": "2031-03-04",
+          "contributionCount": 1
+         },
+         {
+          "date": "2031-03-05",
+          "contributionCount": 4
+         },
+         {
+          "date": "2031-03-06",
+          "contributionCount": 9
+         },
+         {
+          "date": "2031-03-07",
+          "contributionCount": 16
+         },
+         {
+          "date": "2031-03-08",
+          "contributionCount": 25
+         },
+         {
+          "date": "2031-03-09",
+          "contributionCount": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "https://api.github.com/notifications?all=true&per_page=50": [
+  {
+   "id": "101",
+   "unread": true,
+   "reason": "review_requested",
+   "updated_at": "2031-03-10T14:58:30Z",
+   "subject": {
+    "title": "Add a drip line to the raised beds",
+    "url": "https://api.github.com/repos/fern-lab/greenhouse/pulls/42",
+    "type": "PullRequest"
+   },
+   "repository": {
+    "full_name": "fern-lab/greenhouse",
+    "html_url": "https://github.com/fern-lab/greenhouse"
+   }
+  },
+  {
+   "id": "102",
+   "unread": true,
+   "reason": "ci_activity",
+   "updated_at": "2031-03-10T14:59:45Z",
+   "subject": {
+    "title": "Ci workflow run failed for main",
+    "url": null,
+    "type": "CheckSuite"
+   },
+   "repository": {
+    "full_name": "fern-lab/greenhouse",
+    "html_url": "https://github.com/fern-lab/greenhouse"
+   }
+  },
+  {
+   "id": "103",
+   "unread": false,
+   "reason": "mention",
+   "updated_at": "2031-03-10T12:00:00Z",
+   "subject": {
+    "title": "Pump stalls when the pond is low",
+    "url": "https://api.github.com/repos/example-org/pond-pump/issues/7",
+    "type": "Issue"
+   },
+   "repository": {
+    "full_name": "example-org/pond-pump",
+    "html_url": "https://github.com/example-org/pond-pump"
+   }
+  },
+  {
+   "id": "104",
+   "unread": true,
+   "reason": "assign",
+   "updated_at": "2031-03-08T09:00:00Z",
+   "subject": {
+    "title": "Replace the float switch",
+    "url": "https://api.github.com/repos/example-org/pond-pump/issues/9",
+    "type": "Issue"
+   },
+   "repository": {
+    "full_name": "example-org/pond-pump",
+    "html_url": "https://github.com/example-org/pond-pump"
+   }
+  },
+  {
+   "id": "105",
+   "unread": false,
+   "reason": "subscribed",
+   "updated_at": "2031-02-10T08:00:00Z",
+   "subject": {
+    "title": "v1.4.0",
+    "url": "https://api.github.com/repos/fern-lab/trellis/releases/3",
+    "type": "Release"
+   },
+   "repository": {
+    "full_name": "fern-lab/trellis",
+    "html_url": "https://github.com/fern-lab/trellis"
+   }
+  },
+  {
+   "id": "106",
+   "unread": false,
+   "reason": "team_mention",
+   "updated_at": "2031-03-05T16:30:00Z",
+   "subject": {
+    "title": "Seed swap planning",
+    "url": "https://api.github.com/repos/fern-lab/trellis/discussions/12",
+    "type": "Discussion"
+   },
+   "repository": {
+    "full_name": "fern-lab/trellis",
+    "html_url": "https://github.com/fern-lab/trellis"
+   }
+  }
+ ],
+ "https://api.github.com/notifications?per_page=50": [
+  {
+   "id": "101",
+   "unread": true,
+   "reason": "review_requested",
+   "updated_at": "2031-03-10T14:58:30Z",
+   "subject": {
+    "title": "Add a drip line to the raised beds",
+    "url": "https://api.github.com/repos/fern-lab/greenhouse/pulls/42",
+    "type": "PullRequest"
+   },
+   "repository": {
+    "full_name": "fern-lab/greenhouse",
+    "html_url": "https://github.com/fern-lab/greenhouse"
+   }
+  },
+  {
+   "id": "102",
+   "unread": true,
+   "reason": "ci_activity",
+   "updated_at": "2031-03-10T14:59:45Z",
+   "subject": {
+    "title": "Ci workflow run failed for main",
+    "url": null,
+    "type": "CheckSuite"
+   },
+   "repository": {
+    "full_name": "fern-lab/greenhouse",
+    "html_url": "https://github.com/fern-lab/greenhouse"
+   }
+  },
+  {
+   "id": "104",
+   "unread": true,
+   "reason": "assign",
+   "updated_at": "2031-03-08T09:00:00Z",
+   "subject": {
+    "title": "Replace the float switch",
+    "url": "https://api.github.com/repos/example-org/pond-pump/issues/9",
+    "type": "Issue"
+   },
+   "repository": {
+    "full_name": "example-org/pond-pump",
+    "html_url": "https://github.com/example-org/pond-pump"
+   }
+  }
+ ]
+}

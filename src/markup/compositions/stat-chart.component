@@ -1,0 +1,22 @@
+<Component name="stat-chart">
+ <Arg name="query" type="string" required={true}/>
+ <Arg name="field" type="string" required={true}/>
+ <Arg name="type" type="string" default="bar"/>
+ <Arg name="threshold" type="number" default={0}/>
+ <Arg name="label" type="string" default="Chart"/>
+ <Arg name="startDate" type="record" required={true}/>
+ <Arg name="endDate" type="record" required={true}/>
+ <Arg name="height" type="string" default="400"/>
+ <Read name="notes" from="obsidian/rows" query={args.query}/>
+ <Let name="days" value={dayCounts(pluck(notes, args.field), args.startDate.value, args.endDate.value)}/>
+ <html:div class="stat-chart-container">
+  <html:div class="stat-chart-filters">
+   <html:input type="date" value={args.startDate.value}><On event="change"><Invoke command="std/commit" location={args.startDate} operation="set" value={event.value}/></On></html:input>
+   {" to "}
+   <html:input type="date" value={args.endDate.value}><On event="change"><Invoke command="std/commit" location={args.endDate} operation="set" value={event.value}/></On></html:input>
+  </html:div>
+  <html:div class="stat-chart" css:height={args.height}>
+   <obsidian:chart type={args.type} label={args.label} labels={pluck(days, "label")} values={pluck(days, "count")} threshold={args.threshold}/>
+  </html:div>
+ </html:div>
+</Component>

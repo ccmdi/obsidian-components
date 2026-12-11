@@ -1,0 +1,27 @@
+<Component name="row-cards">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="content" type="view" let:row="record" let:index="number"/>
+ <html:div class="c-rows-container" when={length(args.items) > 0}>
+  <Each items={args.items} as="row" key={index}>
+   <Slot name="content" row={row} index={index}/>
+   <html:hr class="c-row-separator" when={index < length(args.items) - 1}/>
+  </Each>
+ </html:div>
+</Component>
+<Component name="row-card">
+ <Arg name="path" type="string" default=""/>
+ <Arg name="title" type="string" default=""/>
+ <Arg name="cover" type="string"/>
+ <Arg name="subtitle" type="string"/>
+ <Arg name="detail" type="string"/>
+ <html:div class="c-row-card">
+  <On event="click" when={args.path != ""}><Invoke command="obsidian/open" path={args.path} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick" when={args.path != ""}><Choose when={event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={true}/></Choose></On>
+  <html:img class="c-row-cover" src={args.cover} alt={args.title + " cover"} width="56" when={args.cover}/>
+  <html:div class="c-row-details">
+   <html:h2 class="c-row-title"><html:a class="internal-link" data-href={args.path} href={args.path}>{args.title}</html:a></html:h2>
+   <html:h4 class="c-row-subtitle" empty="omit">{args.subtitle}</html:h4>
+   <html:p class="c-row-detail" empty="omit">{args.detail}</html:p>
+  </html:div>
+ </html:div>
+</Component>

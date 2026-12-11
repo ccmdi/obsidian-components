@@ -1,0 +1,34 @@
+<Component name="property-status" description="Display status/statistics of a frontmatter property (count, dates, sums)">
+ <Arg name="property" type="string" required={true}/>
+ <Arg name="mode" type="string" default="both"/>
+ <Arg name="dateFormat" type="string" default="MMM D, YYYY"/>
+ <Arg name="countLabel" type="string" default="entries"/>
+ <Arg name="singularLabel" type="string" default=""/>
+ <Arg name="latestLabel" type="string" default="Last updated"/>
+ <Arg name="emptyText" type="string" default="No data"/>
+ <Arg name="emptyLatestText" type="string" default="never"/>
+ <Let name="valid" value={args.mode == "" || args.mode == "count" || args.mode == "latest" || args.mode == "oldest" || args.mode == "both" || args.mode == "sum" || args.mode == "average" || args.mode == "value"}/>
+ <Let name="error" value={if(args.property == "", "Error: 'property' argument is required",
+  if(!valid, "Error: Invalid mode '" + args.mode + "'. Valid modes: count, latest, oldest, both, sum, average, value", ""))}/>
+ <Choose when={error != ""}>
+  {error}
+  <Else>
+   <Read name="value" from="obsidian/property" path={host.path} property={args.property}/>
+   <Let name="values" value={list(value)}/>
+   <Let name="count" value={length(values)}/>
+   <Let name="date" value={if(args.mode == "oldest", earliestDate(values), latestDate(values))}/>
+   <html:div class="property-status-container">
+    <Choose when={count == 0}>
+     <html:div class="property-status-empty">{args.emptyText}</html:div>
+     <Else>
+      <html:div class="property-status-count" when={args.mode == "count" || args.mode == "both"}>{count + " " + if(count == 1, if(args.singularLabel != "", args.singularLabel, singular(args.countLabel)), args.countLabel)}</html:div>
+      <html:div class="property-status-latest" when={args.mode == "latest" || args.mode == "oldest" || args.mode == "both"}>{args.latestLabel + " " + if(date == null, args.emptyLatestText, obsidian:dateFormat(date, args.dateFormat))}</html:div>
+      <html:div class="property-status-value" when={args.mode == "sum"}>{sum(values)}</html:div>
+      <html:div class="property-status-value" when={args.mode == "average"}>{decimal(sum(values) / count, 2)}</html:div>
+      <html:div class="property-status-value" when={args.mode == "value"}>{join(values, ", ")}</html:div>
+     </Else>
+    </Choose>
+   </html:div>
+  </Else>
+ </Choose>
+</Component>

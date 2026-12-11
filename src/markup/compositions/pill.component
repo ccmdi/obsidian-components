@@ -1,0 +1,10 @@
+<Component name="pill">
+ <Arg name="accent" type="boolean" default={false}/>
+ <Arg name="class" type="string" default=""/>
+ <Arg name="tooltip" type="string"/>
+ <Arg name="heat" type="number"/>
+ <Arg name="content" type="view"/>
+ <Let name="hue" value={round(210 - 210 * max(0, min(1, args.heat)))}/>
+ <html:span class={classes("c-pill", if(args.accent, "accent"), args.class)} aria-label={args.tooltip}
+  css:background={if(args.heat != null, "color-mix(in srgb, hsl(" + hue + " 70% 52% / 0.55) 70%, hsla(var(--color-accent-hsl), 0.55))", null)}><Slot name="content"/></html:span>
+</Component>

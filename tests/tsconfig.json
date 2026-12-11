@@ -4,10 +4,7 @@
         "baseUrl": "..",
         "paths": {
             "obsidian": ["./tests/mocks/obsidian.ts"],
-            "variable": ["./src/variable.ts"],
-            "utils": ["./src/utils.ts"],
-            "components": ["./src/components.ts"],
-            "*": ["./src/*"]
+            "builtin-sources": ["./tests/builtin-sources.ts"]
         },
         "rootDir": "..",
         "noEmit": true

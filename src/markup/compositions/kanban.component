@@ -1,0 +1,109 @@
+<Component name="kanban">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="statusProperty" type="string" default="status"/>
+ <Arg name="dueDateProperty" type="string" default="dueDate"/>
+ <Arg name="columns" type="string" default=""/>
+ <Arg name="showTags" type="boolean" default={true}/>
+ <Arg name="showDescription" type="boolean" default={true}/>
+ <Arg name="showPriority" type="boolean" default={true}/>
+ <Arg name="showDueDate" type="boolean" default={true}/>
+ <Arg name="sortBy" type="string" default="priority"/>
+ <Arg name="showCount" type="boolean" default={true}/>
+ <Arg name="showCover" type="boolean" default={false}/>
+ <Arg name="scrollable" type="boolean" default={true}/>
+ <Arg name="limit" type="number" default={0}/>
+ <Let name="columns" value={if(trim(args.columns) == "", array(record("id", "todo", "title", "To Do", "color", "var(--text-error)"),
+  record("id", "in-progress", "title", "In Progress", "color", "var(--text-warning)"), record("id", "done", "title", "Done", "color", "var(--text-success)")),
+  records(args.columns, ",", ":", "id", "title", "color"))}/>
+ <Let name="cards" value={defaulted(defaulted(slugged(except(args.items, args.statusProperty, array("")), "column", args.statusProperty),
+  "label", array("note.name", "title", "name"), null), "rank", array("priority"), 0)}/>
+ <Let name="due" value={args.dueDateProperty}/>
+ <Let name="sorted" value={if(args.sortBy == "dueDate", concat(sortAscending(except(cards, due, array("")), due), where(cards, due, "")),
+  if(args.sortBy == "name", sortAscending(cards, "label"), if(args.sortBy == "mtime", sortDescending(cards, "mtime"), sortDescending(cards, "rank"))))}/>
+ <Let name="others" value={removeAt(pluck(columns, "id"), 0)}/>
+ <html:div class={classes("kanban-wrapper", if(!args.scrollable, "kanban-no-scroll"))}>
+  <html:div class="kanban-board">
+   <Choose when={length(cards) == 0}>
+    <html:div class="kanban-empty">No items found. Add notes with a status property to see them here.</html:div>
+    <Else>
+     <State name="drag" initial={record("card", null, "over", null)}>
+      <Each items={columns} as="column" key={index}>
+       <Let name="matched" value={if(index == 0, except(sorted, "column", others), where(sorted, "column", column.id))}/>
+       <Let name="shown" value={if(args.limit > 0, take(matched, args.limit), matched)}/>
+       <html:div class={classes("kanban-column", if(drag.over == column.id, "drag-over"))} data-column-id={column.id}>
+        <On event="dragover"><Choose when={drag.over != column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={column.id}/></Choose></On>
+        <On event="dragleave"><Choose when={!event.relatedInside && drag.over == column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/></Choose></On>
+        <On event="drop">
+         <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
+         <Choose when={drag.card != null && drag.card.column != column.id}><Invoke command="std/commit" location={drag.card.location} operation="set" value={column.id}/></Choose>
+        </On>
+        <html:div class="kanban-column-header">
+         <html:span class="kanban-column-indicator" style={"background-color: " + column.color} when={column.color}/>
+         <html:span class="kanban-column-title">{column.title || capitalize(replace(column.id, "-", " "))}</html:span>
+         <pill class="kanban-column-count" when={args.showCount}>{length(shown)}</pill>
+        </html:div>
+        <html:div class="kanban-column-content">
+         <Each items={shown} as="row" key={row.path}>
+          <Read name="location" from="obsidian/propertyLocation" path={row.path} property={args.statusProperty}/>
+          <kanban-card row={row} due={due} showTags={args.showTags} showDescription={args.showDescription} showPriority={args.showPriority}
+           showDueDate={args.showDueDate} showCover={args.showCover} dragging={drag.card.path == row.path}>
+           <On event="dragstart"><Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={record("path", row.path, "column", row.column, "location", location)}/></On>
+           <On event="dragend">
+            <Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={null}/>
+            <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
+           </On>
+          </kanban-card>
+         </Each>
+        </html:div>
+       </html:div>
+      </Each>
+     </State>
+    </Else>
+   </Choose>
+  </html:div>
+ </html:div>
+</Component>
+<Component name="kanban-card">
+ <Arg name="row" type="record" required={true}/>
+ <Arg name="due" type="string" required={true}/>
+ <Arg name="showTags" type="boolean" required={true}/>
+ <Arg name="showDescription" type="boolean" required={true}/>
+ <Arg name="showPriority" type="boolean" required={true}/>
+ <Arg name="showDueDate" type="boolean" required={true}/>
+ <Arg name="showCover" type="boolean" required={true}/>
+ <Arg name="dragging" type="boolean" required={true}/>
+ <Arg name="dragstart" type="action"/>
+ <Arg name="dragend" type="action"/>
+ <Read name="today" from="obsidian/clock" interval={86400000}/>
+ <Let name="row" value={args.row}/>
+ <Let name="cover" value={if(args.showCover, obsidian:image(row.cover, host.path), null)}/>
+ <Let name="tags" value={list(row.tags)}/>
+ <Let name="due" value={member(row, args.due)}/>
+ <Let name="at" value={obsidian:timestamp(due)}/>
+ <Let name="overdue" value={at != null && at < today}/>
+ <html:div class={classes("kanban-card", if(cover != null, "has-cover"), if(args.dragging, "dragging"))} draggable="true" data-path={row.path}>
+  <On event="click"><Invoke command="obsidian/open" path={row.path} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="mousedown"><Choose when={event.button == 1}><Invoke command="obsidian/open" path={row.path} newTab={true}/></Choose></On>
+  <On event="dragstart"><Invoke action={args.dragstart}/></On>
+  <On event="dragend"><Invoke action={args.dragend}/></On>
+  <html:div class="kanban-card-cover" css:background-image={cssUrl(cover)} when={cover != null}/>
+  <html:div class="kanban-card-content">
+   <html:div class="kanban-card-header">
+    <html:div class="kanban-card-title"><html:a class="internal-link" href={row.path}>{row.label}</html:a></html:div>
+    <html:span class="kanban-card-priority" when={args.showPriority && row.priority != null}>{row.priority}</html:span>
+   </html:div>
+   <html:p class="kanban-card-description" when={args.showDescription && row.description}>{row.description}</html:p>
+   <html:div class="kanban-card-footer">
+    <html:div class="kanban-card-tags" when={args.showTags && length(tags) > 0}>
+     <Each items={take(tags, 3)} as="tag" key={index}>
+      <html:a class="tag" href={"#" + tag}><On event="click"><Invoke command="obsidian/search" query={"tag:#" + tag}/></On>{"#" + tag}</html:a>
+     </Each>
+     <html:span class="tag" when={length(tags) > 3}>{"+" + (length(tags) - 3)}</html:span>
+    </html:div>
+    <html:span class={classes("kanban-card-due", if(overdue, "overdue"), if(!overdue && at != null && at - today < 259200000, "soon"))} when={args.showDueDate && due}>
+     {if(at == null, "Invalid Date", obsidian:dateFormat(at, "MMM D"))}
+    </html:span>
+   </html:div>
+  </html:div>
+ </html:div>
+</Component>

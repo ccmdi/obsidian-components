@@ -1,0 +1,18 @@
+.c-columns {
+    display: grid;
+    align-items: start;
+}
+.c-columns.stacked {
+    grid-template-columns: 1fr !important;
+}
+.c-column {
+    min-width: 0;
+}
+.c-column-item + .c-column-item {
+    margin-top: var(--cgap, 24px);
+}
+.c-columns-empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.9em;
+}

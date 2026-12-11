@@ -1,0 +1,19 @@
+<Component name="text-input">
+ <Arg name="bind" type="record" required={true}/>
+ <Arg name="class" type="string"/>
+ <Arg name="placeholder" type="string"/>
+ <Arg name="input" type="action"/>
+ <html:input class={args.class} type="text" placeholder={args.placeholder} value={args.bind.value}>
+  <On event="input"><Invoke command="std/commit" location={args.bind} operation="set" value={event.value}/><Invoke action={args.input}/></On>
+ </html:input>
+</Component>
+<Component name="select-input">
+ <Arg name="bind" type="record" required={true}/>
+ <Arg name="options" type="list" required={true}/>
+ <Arg name="class" type="string"/>
+ <Arg name="label" type="view" let:option="string">{option}</Arg>
+ <html:select class={args.class}>
+  <On event="change"><Invoke command="std/commit" location={args.bind} operation="set" value={event.value}/></On>
+  <Each items={args.options} as="option" key={option}><html:option value={option} selected={option == args.bind.value}><Slot name="label" option={option}/></html:option></Each>
+ </html:select>
+</Component>

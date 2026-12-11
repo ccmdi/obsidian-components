@@ -1,0 +1,64 @@
+<Component name="clock" description="A digital, analog, binary or matrix clock">
+ <Arg name="type" type="string" default="digital"/>
+ <Arg name="format" type="string" default="12"/>
+ <Arg name="timezone" type="string"/>
+ <Arg name="size" type="number" default={200}/>
+ <Arg name="showSeconds" type="boolean" default={true}/>
+ <Arg name="showDate" type="boolean" default={false}/>
+ <Arg name="background" type="string" default="var(--background-primary)"/>
+ <Arg name="background-color" type="string" default="var(--background-primary)"/>
+ <Arg name="border" type="string" default="2px solid var(--text-normal)"/>
+ <Read name="now" from="obsidian/clock" interval={1000}/>
+ <Let name="time" value={timeParts(now, args.timezone)}/>
+ <Let name="twelve" value={args.format == "12"}/>
+ <Let name="shown" value={join(digits(if(twelve, remainder(time.hour, 12) || 12, time.hour), 10, 2), "") + ":" + join(digits(time.minute, 10, 2), "")
+  + if(args.showSeconds, ":" + join(digits(time.second, 10, 2), ""), "") + if(twelve, if(time.hour < 12, " AM", " PM"), "")}/>
+ <Choose when={args.type == "analog"}>
+  <Host class="clock-container"/>
+  <Let name="center" value={args.size / 2}/>
+  <Let name="radius" value={center - 20}/>
+  <Let name="hourAngle" value={radians(remainder(time.hour, 12) * 30 + time.minute * 0.5 - 90)}/>
+  <Let name="minuteAngle" value={radians(time.minute * 6 - 90)}/>
+  <Let name="secondAngle" value={radians(time.second * 6 - 90)}/>
+  <svg:svg width={args.size} height={args.size} viewBox={"0 0 " + args.size + " " + args.size} css:border-radius="50%" css:max-width="100%" css:height="auto" css:aspect-ratio="1 / 1"
+   css:border={args.border || "2px solid var(--text-normal)"} css:background={args.background || get(args, "background-color") || "var(--background-primary)"}>
+   <Each items={range(1, 13)} as="hour" key={hour}>
+    <Let name="angle" value={radians(hour * 30 - 90)}/>
+    <svg:text x={center + (radius - 15) * cos(angle)} y={center + (radius - 15) * sin(angle) + 5} text-anchor="middle" fill="var(--text-normal)" font-size="14">{hour}</svg:text>
+   </Each>
+   <Each items={range(0, 12)} as="mark" key={mark}>
+    <Let name="angle" value={radians(mark * 30)}/>
+    <svg:line x1={center + (radius - 5) * cos(angle)} y1={center + (radius - 5) * sin(angle)} x2={center + radius * cos(angle)} y2={center + radius * sin(angle)} stroke="var(--text-normal)" stroke-width="2"/>
+   </Each>
+   <svg:line x1={center} y1={center} stroke="var(--text-normal)" stroke-width="4" stroke-linecap="round" x2={center + radius * 0.5 * cos(hourAngle)} y2={center + radius * 0.5 * sin(hourAngle)}/>
+   <svg:line x1={center} y1={center} stroke="var(--text-normal)" stroke-width="2" stroke-linecap="round" x2={center + radius * 0.8 * cos(minuteAngle)} y2={center + radius * 0.8 * sin(minuteAngle)}/>
+   <svg:line x1={center} y1={center} stroke="var(--text-accent)" stroke-width="1" stroke-linecap="round" x2={center + radius * 0.9 * cos(secondAngle)} y2={center + radius * 0.9 * sin(secondAngle)} when={args.showSeconds}/>
+   <svg:circle cx={center} cy={center} r="4" fill="var(--text-normal)"/>
+  </svg:svg>
+  <Else>
+   <Choose when={args.type == "binary"}>
+    <Host class="clock-container clock-binary"/>
+    <Let name="rows" value={concat(array(record("label", "H", "value", if(args.format == "24", time.hour, remainder(time.hour, 12) || 12)), record("label", "M", "value", time.minute)),
+     if(args.showSeconds, array(record("label", "S", "value", time.second)), array()))}/>
+    <Each items={rows} as="row" key={row.label}>
+     <html:div>{row.label + ": "}<Each items={digits(row.value, 2, 8)} as="bit" key={index}>
+      <html:span style={"color: " + if(bit == 1, "var(--text-accent)", "var(--text-muted)") + "; font-weight: bold;"}>{bit}</html:span>
+     </Each></html:div>
+    </Each>
+    <Else>
+     <Choose when={args.type == "matrix"}>
+      <Host class="clock-container clock-matrix"/>
+      <Let name="noise" value={bits(floor(now / 1000), 20)}/>
+      <html:div style="opacity: 0.3; font-size: 0.8em;">{join(noise, " ")}</html:div>
+      <html:div style="text-shadow: 0 0 10px #00ff00;">{shown}</html:div>
+      <html:div style="opacity: 0.3; font-size: 0.8em;">{join(reversed(noise), " ")}</html:div>
+      <Else>
+       <Host class="clock-container clock-digital"/>
+       {if(args.showDate, time.month + "/" + time.day + "/" + time.year + " | ", "") + shown}
+      </Else>
+     </Choose>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>

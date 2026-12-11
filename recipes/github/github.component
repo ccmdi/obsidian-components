@@ -1,0 +1,95 @@
+<Component name="stats" description="Display your GitHub contribution streak">
+ <Arg name="GITHUB_TOKEN" type="string" required={true}/>
+ <Host css:position="relative"/>
+ <Boundary>
+  <Read name="streak" from="contributions" token={args.GITHUB_TOKEN}/>
+  <template:pending>
+   <html:div class="github-streak-container">
+    <html:div class="github-streak-wrapper">
+     <html:div class="github-icon"><html:div class="loading-placeholder" style="width:100%; aspect-ratio:1;"/></html:div>
+     <html:div class="github-streak">
+      <Each items={range(0, 7)} as="day" key={day}><html:div class="day-square loading-placeholder" style="aspect-ratio:1;"/></Each>
+     </html:div>
+    </html:div>
+   </html:div>
+  </template:pending>
+  <html:pre class="component-error" when={streak.error != null}>{"[github-stats] Error:\n" + streak.error}</html:pre>
+  <html:div class="github-streak-container" when={streak.error == null}>
+   <html:div class="github-streak-wrapper">
+    <html:div class="github-icon"><html:a href={"https://github.com/" + streak.value.login}><brand-icon name="github"/></html:a></html:div>
+    <html:div class="github-streak">
+     <State name="hovered" initial={null}>
+      <Each items={streak.value.days} as="day" key={day.date}>
+       <html:div class="day-square" style={"background-color: var(--text-accent); opacity: " + day.opacity + ";"} data-tooltip={day.tooltip}>
+        <On event="mouseenter"><Invoke command="std/commit" location={state.hovered} operation="set" value={index}/></On>
+        <flyout when={hovered == index}>
+         <On event="leave"><Invoke command="std/commit" location={state.hovered} operation="set" value={null}/></On>
+         <html:div class="github-tooltip" css:opacity="1" css:transform="none">{day.tooltip}</html:div>
+        </flyout>
+       </html:div>
+      </Each>
+     </State>
+    </html:div>
+   </html:div>
+  </html:div>
+ </Boundary>
+</Component>
+
+<Component name="notifications" description="Display your GitHub notification inbox">
+ <Arg name="GITHUB_TOKEN" type="string" required={true}/>
+ <Arg name="showRead" type="boolean" default={true}/>
+ <Arg name="showRefreshButton" type="boolean" default={false}/>
+ <Arg name="limit" type="number" default={10}/>
+ <State name="asked" initial={0}>
+  <html:div class="github-notifications-container">
+   <html:div class="github-notifications-header">
+    <html:div class="github-notifications-title">
+     <brand-icon name="github" class="github-notifications-icon"/>
+     <html:a href="https://github.com/notifications" target="_blank" style="color: inherit; text-decoration: none;">Notifications</html:a>
+     <Boundary>
+      <Read name="inbox" from="notifications" token={args.GITHUB_TOKEN} all={args.showRead} asked={asked}/>
+      <Let name="unread" value={length(where(inbox.value ?? array(), "unread", true))}/>
+      <template:pending><html:span class="c-pill accent github-notifications-count" css:display="none"/></template:pending>
+      <html:span class="c-pill accent github-notifications-count" css:display={if(unread > 0, null, "none")}>{if(unread > 0, unread, "")}</html:span>
+     </Boundary>
+    </html:div>
+    <html:button class="github-notifications-refresh" when={args.showRefreshButton}>
+     <On event="click"><Invoke command="std/commit" location={state.asked} operation="set" value={asked + 1}/></On>↻</html:button>
+   </html:div>
+   <html:div class="github-notifications-list">
+    <Boundary retain={false}>
+     <Read name="inbox" from="notifications" token={args.GITHUB_TOKEN} all={args.showRead} asked={asked}/>
+     <template:pending>
+      <html:div class="github-notifications-loading">
+       <Each items={range(0, 3)} as="row" key={row}><html:div class="github-notification-skeleton"/></Each>
+      </html:div>
+     </template:pending>
+     <html:div class="github-notifications-error" when={inbox.error != null}>{"Error: " + inbox.error}</html:div>
+     <html:div class="github-notifications-empty" when={inbox.error == null && length(inbox.value) == 0}><html:div>All caught up!</html:div></html:div>
+     <Each items={if(inbox.error == null, group(if(args.limit > 0, take(inbox.value, args.limit), inbox.value), "repository"), array())} as="repo" key={repo.key}>
+      <Let name="repoUnread" value={length(where(repo.items, "unread", true))}/>
+      <html:div class="github-notifications-repo-group">
+       <html:div class="github-notifications-repo-header">
+        <html:span>{repo.key}</html:span>
+        <pill accent={true} class="github-notifications-repo-count" when={repoUnread > 0}>{repoUnread}</pill>
+       </html:div>
+       <Each items={repo.items} as="item" key={item.id}>
+        <html:div class={if(item.unread, "github-notification-item github-notification-unread", "github-notification-item")}>
+         <On event="click"><Invoke command="obsidian/openExternal" url={item.url}/></On>
+         <html:div class="github-notification-header">
+          <html:span class="github-notification-type-icon"><obsidian:icon name={item.icon}/></html:span>
+          <html:span class="github-notification-title">{item.title}</html:span>
+         </html:div>
+         <html:div class="github-notification-meta">
+          <html:span class="github-notification-reason">{item.reason}</html:span>
+          <html:span class="github-notification-time">{item.time}</html:span>
+         </html:div>
+        </html:div>
+       </Each>
+      </html:div>
+     </Each>
+    </Boundary>
+   </html:div>
+  </html:div>
+ </State>
+</Component>

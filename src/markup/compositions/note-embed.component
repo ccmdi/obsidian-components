@@ -1,0 +1,29 @@
+<Component name="note-embed">
+ <Arg name="target" type="string" required={true}/>
+ <Read name="link" from="obsidian/noteLink" target={args.target}/>
+ <Choose when={link.path == null}>
+  <html:div class="note-embed-error">{"Note not found: " + link.name}</html:div>
+  <Else>
+   <Choose when={includes(obsidian:embedTargets(host.element), link.path)}>
+    <html:div class="note-embed-error">{"Circular embed detected: " + link.basename}</html:div>
+    <Else>
+     <html:div class="note-embed-container" data-embed-target={link.path}>
+      <Choose when={link.heading == null}>
+       <Read name="body" from="obsidian/body" path={link.path}/>
+       <obsidian:markdown form="block" text={body} source={link.path} settled="note-embed-ready"/>
+       <Else>
+        <Choose when={link.headingLine == null}>
+         <html:div class="note-embed-error">{"Heading not found: " + link.heading}</html:div>
+         <Else>
+          <Read name="section" from="obsidian/section" path={link.path} heading={link.headingLine}/>
+          <obsidian:markdown form="block" text={section ?? ""} source={link.path} settled="note-embed-ready"/>
+         </Else>
+        </Choose>
+       </Else>
+      </Choose>
+     </html:div>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>

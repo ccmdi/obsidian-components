@@ -1,0 +1,23 @@
+<Component name="navigate" description="Navigate periodic notes">
+ <Arg name="folder" type="string" default=""/>
+ <Arg name="date" type="string" default=""/>
+ <Arg name="template" type="string" default=""/>
+ <Arg name="dateFormat" type="string" default="YYYY-MM-DD"/>
+ <Arg name="previous" type="string" default=""/>
+ <Arg name="next" type="string" default=""/>
+ <Read name="today" from="obsidian/clock" interval={86400000}/>
+ <Let name="day" value={isoDate(args.date) || isoDate(basename(host.path)) || isoDate(today)}/>
+ <Let name="yesterday" value={addDays(day, -1)}/>
+ <Let name="tomorrow" value={addDays(day, 1)}/>
+ <Let name="folder" value={args.folder || dirname(host.path)}/>
+ <html:div class="daily-nav-container">
+  <html:button class="daily-nav yesterday" type="button" tabindex="0">
+   <On event="click"><Invoke command="obsidian/openOrCreate" folder={folder} name={args.previous || yesterday} template={args.template}/></On>
+   {obsidian:dateFormat(yesterday, args.dateFormat)}
+  </html:button>
+  <html:button class="daily-nav tomorrow" type="button" tabindex="0">
+   <On event="click"><Invoke command="obsidian/openOrCreate" folder={folder} name={args.next || tomorrow} template={args.template}/></On>
+   {obsidian:dateFormat(tomorrow, args.dateFormat)}
+  </html:button>
+ </html:div>
+</Component>

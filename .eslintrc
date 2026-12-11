@@ -20,20 +20,5 @@
       "no-prototype-builtins": "off",
       "@typescript-eslint/no-empty-function": "off",
       "@typescript-eslint/no-namespace": "off"
-    },
-    "overrides": [
-      {
-        "files": ["src/components/**/*.ts"],
-        "excludedFiles": ["**/styles.ts"],
-        "rules": {
-          "no-restricted-syntax": [
-            "warn",
-            {
-              "selector": "CallExpression[callee.property.name='empty']",
-              "message": "Avoid .empty() in components. Render cycle clears el; renderRefresh should do partial updates."
-            }
-          ]
-        }
-      }
-    ]
+    }
   }

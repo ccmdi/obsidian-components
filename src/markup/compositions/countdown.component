@@ -1,0 +1,22 @@
+<Component name="countdown" description="Display countdown to a specific date/event">
+ <Arg name="date" type="string" required={true}/>
+ <Arg name="name" type="string" default=""/>
+ <Arg name="showTime" type="boolean" default={false}/>
+ <Let name="target" value={obsidian:timestamp(args.date)}/>
+ <Choose when={target == null}>
+  <html:div class="countdown-error">Invalid date format</html:div>
+  <Else>
+   <Read name="now" from="obsidian/clock" interval={if(args.showTime, 1000, 60000)}/>
+   <Let name="left" value={timeLeft(target, now)}/>
+   <html:div class="countdown-container">
+    <html:div class="countdown-name" when={args.name != ""}>{args.name}</html:div>
+    <Choose when={left == null}>
+     <html:div class="countdown-time countdown-passed">Event has passed</html:div>
+     <Else>
+      <html:div class="countdown-time">{if(args.showTime, left.days + "d " + left.hours + "h " + left.minutes + "m " + left.seconds + "s", left.days + if(left.days == 1, " day", " days"))}</html:div>
+     </Else>
+    </Choose>
+   </html:div>
+  </Else>
+ </Choose>
+</Component>

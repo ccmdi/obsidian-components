@@ -1,0 +1,23 @@
+.c-toggle {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+.c-toggle svg {
+    width: 14px;
+    height: 14px;
+}
+.c-collapsible.collapsed > .c-collapsible-header .c-toggle {
+    transform: rotate(-90deg);
+}
+.c-collapsible.collapsed > .c-collapsible-body {
+    display: none;
+}
+.c-collapsible.is-empty > .c-collapsible-header {
+    cursor: default;
+}
+.c-collapsible.is-empty > .c-collapsible-header .c-toggle {
+    visibility: hidden;
+}

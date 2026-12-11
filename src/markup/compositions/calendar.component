@@ -1,0 +1,35 @@
+<Component name="calendar" description="Interactive calendar for navigating daily notes">
+ <Read name="today" from="obsidian/clock" interval={86400000}/>
+ <Read name="notes" from="obsidian/dailyNotes"/>
+ <Let name="day" value={isoDate(today)}/>
+ <html:div class="calendar-container">
+  <State name="shown" initial={record("months", 0)}>
+   <Let name="first" value={addMonths(monthStart(day), shown.months)}/>
+   <Let name="lead" value={weekday(first)}/>
+   <Let name="days" value={daysInMonth(first)}/>
+   <Let name="before" value={daysInMonth(addMonths(first, -1))}/>
+   <html:div class="calendar-header">
+    <html:button class="calendar-nav-button" type="button">‹<On event="click"><Invoke command="std/commit" location={state.shown} operation="increment" path={array("months")} step={-1}/></On></html:button>
+    <html:div class="calendar-month-year">{obsidian:dateFormat(first, "MMMM YYYY")}</html:div>
+    <html:button class="calendar-nav-button" type="button">›<On event="click"><Invoke command="std/commit" location={state.shown} operation="increment" path={array("months")} step={1}/></On></html:button>
+   </html:div>
+   <html:div class="calendar-weekdays">
+    <Each items={array("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")} as="name" key={name}><html:div class="calendar-weekday">{name}</html:div></Each>
+   </html:div>
+   <html:div class="calendar-days">
+    <Each items={range(before - lead + 1, before + 1)} as="number" key={number}><html:div class="calendar-day calendar-day-other-month">{number}</html:div></Each>
+    <Each items={range(1, days + 1)} as="number" key={number}>
+     <Let name="date" value={addDays(first, number - 1)}/>
+     <Let name="path" value={obsidian:dailyNotePath(notes, date)}/>
+     <Read name="note" from="obsidian/entry" path={path}/>
+     <html:div class={classes("calendar-day", if(date == day, "calendar-day-today"), if(note != null, "calendar-day-has-note"))}>
+      <On event="click"><Invoke command="obsidian/openDailyNote" date={date}/></On>
+      <On event="auxclick"><Choose when={event.button == 1 && note != null}><Invoke command="obsidian/open" path={path} newTab={true}/></Choose></On>
+      {number}
+     </html:div>
+    </Each>
+    <Each items={range(1, 43 - lead - days)} as="number" key={number}><html:div class="calendar-day calendar-day-other-month">{number}</html:div></Each>
+   </html:div>
+  </State>
+ </html:div>
+</Component>

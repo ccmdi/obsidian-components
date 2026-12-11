@@ -1,0 +1,35 @@
+{
+    "presences": {
+        "100000000000000001": {
+            "discord_user": { "id": "100000000000000001", "username": "fernwick", "display_name": "Fern Wick", "avatar": "a1b2c3d4" },
+            "discord_status": "online",
+            "activities": [
+                { "type": 4, "name": "Custom Status", "state": "Repotting the ferns" },
+                { "type": 0, "name": "Moss Garden", "details": "Tending the north beds", "state": "Chapter 2", "application_id": "200000000000000002", "timestamps": { "start": 1939194447000 } }
+            ]
+        },
+        "100000000000000002": {
+            "discord_user": { "id": "100000000000000002", "username": "tidepool", "display_name": "Tide Pool", "avatar": "e5f6a7b8" },
+            "discord_status": "dnd",
+            "activities": [
+                { "type": 2, "name": "Spotify", "details": "Low Tide", "state": "The Harbor Lights", "assets": { "large_image": "spotify:ab67616d0000b2730000000000000001" }, "timestamps": { "start": 1939198075000 } },
+                { "type": 3, "name": "Tide Charts", "details": "Spring tides", "assets": { "large_image": "mp:external/aaaa/https/example.org/tides.png" } },
+                { "type": 0, "name": "Lighthouse Keeper", "application_id": "200000000000000003", "timestamps": { "start": 1939197416000 } }
+            ]
+        },
+        "100000000000000003": {
+            "discord_user": { "id": "100000000000000003", "username": "quietmoth", "avatar": "c9d0e1f2" },
+            "discord_status": "idle",
+            "activities": []
+        },
+        "100000000000000004": {
+            "discord_user": { "id": "100000000000000004", "username": "oldoak", "display_name": "Old Oak", "avatar": "0a1b2c3d" },
+            "discord_status": "offline",
+            "activities": [
+                { "type": 0, "name": "Bark Rubbings", "application_id": "200000000000000004", "assets": { "large_image": "bark" }, "timestamps": { "start": 1939198128000 } }
+            ]
+        },
+        "100000000000000005": {}
+    },
+    "icons": { "200000000000000002": "f00dcafe" }
+}

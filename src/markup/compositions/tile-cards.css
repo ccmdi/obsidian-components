@@ -1,0 +1,111 @@
+.shelf-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: thin;
+}
+.c-column .shelf-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
+}
+.shelf-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 96px;
+    height: 144px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+        transform 0.15s ease,
+        border-color 0.15s ease;
+}
+.shelf-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--text-accent);
+}
+.shelf-card-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.75em;
+    color: var(--text-muted);
+    font-family: var(--font-interface);
+}
+.shelf-card-title {
+    transition: opacity 0.22s ease;
+}
+.shelf-card.has-cover .shelf-card-title {
+    opacity: 0;
+}
+.shelf-card img.shelf-card-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+}
+.shelf-card img.shelf-card-cover.is-loaded {
+    opacity: 1;
+    animation: shelf-cover-in 0.22s ease-out;
+}
+@keyframes shelf-cover-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .shelf-card img.shelf-card-cover.is-loaded {
+        animation: none;
+    }
+    .shelf-card-title {
+        transition: none;
+    }
+}
+.shelf-card-shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+}
+.shelf-card .shelf-card-meter {
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    bottom: 7px;
+    height: 4px;
+    min-width: 0;
+}
+.shelf-card-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+}
+.shelf-card-actions {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+.shelf-card:hover .shelf-card-actions {
+    opacity: 1;
+}

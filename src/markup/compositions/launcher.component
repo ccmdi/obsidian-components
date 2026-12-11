@@ -1,0 +1,120 @@
+<Component name="launcher" description="Launch targets as an icon grid with hover flyouts, or a chip row - sourced from bookmark groups or a note query">
+ <Arg name="groups" type="string" default=""/>
+ <Arg name="query" type="string" default=""/>
+ <Arg name="icons" type="string" default=""/>
+ <Arg name="variant" type="string" default="grid"/>
+ <Arg name="columns" type="number"/>
+ <Arg name="showLabels" type="boolean" default={false}/>
+ <Arg name="flyoutLimit" type="number" default={12}/>
+ <Arg name="trigger" type="string" default="hover"/>
+ <Arg name="badges" type="record" default={record()}/>
+ <Arg name="rowBadges" type="record" default={record()}/>
+ <html:div class="launcher-container">
+  <Choose when={args.query != ""}>
+   <Read name="rows" from="obsidian/rows" query={args.query}/>
+   <launcher-chips items={sortDescending(rows, "mtime")}><launcher-chip item={obsidian:fileBookmark(item.path)}/></launcher-chips>
+   <Else>
+    <Read name="bookmarks" from="obsidian/bookmarks"/>
+    <Choose when={bookmarks == null}>
+     <html:div class="launcher-empty">Bookmarks plugin is not enabled.</html:div>
+     <Else>
+      <Let name="groups" value={obsidian:bookmarkGroups(bookmarks, args.groups)}/>
+      <Choose when={args.variant == "chips"}>
+       <launcher-chips items={flatten(pluck(groups, "items"))}><launcher-chip item={item}/></launcher-chips>
+       <Else>
+        <State name="open" initial={null}>
+         <html:div class="launcher-grid" css:grid-template-columns={if(args.columns > 0, "repeat(" + args.columns + ", minmax(0, 1fr))", null)} when={length(groups) > 0}>
+          <Each items={groups} as="group" key={index}>
+           <Let name="title" value={group.title ?? "Group"}/>
+           <launcher-tile title={title} icon={keyed(args.icons, title) ?? "bookmark"} label={args.showLabels}
+            badge={unique(get(args.badges, title) ?? gather(args.rowBadges, pluck(depthFirst(list(group.items), "items"), "path")), "path")}>
+            <On event="click"><Invoke command="std/commit" location={state.open} operation="set" value={if(open.at == index, null, record("at", index, "pinned", true))}/></On>
+            <On event="mouseenter" when={args.trigger != "click" && !open.pinned}><Invoke command="std/commit" location={state.open} operation="set" value={record("at", index, "pinned", false)}/></On>
+            <flyout when={open.at == index} delay={180} within={host.element}>
+             <On event="leave" when={!open.pinned}><Invoke command="std/commit" location={state.open} operation="set" value={null}/></On>
+             <On event="outside" when={open.pinned}><Invoke command="std/commit" location={state.open} operation="set" value={null}/></On>
+             <launcher-flyout group={group} limit={args.flyoutLimit} counts={args.rowBadges}>
+              <On event="pick"><Invoke command="std/commit" location={state.open} operation="set" value={null}/></On>
+             </launcher-flyout>
+            </flyout>
+           </launcher-tile>
+          </Each>
+         </html:div>
+        </State>
+       </Else>
+      </Choose>
+     </Else>
+    </Choose>
+   </Else>
+  </Choose>
+ </html:div>
+</Component>
+<Component name="launcher-tile">
+ <Arg name="title" type="string" required={true}/>
+ <Arg name="icon" type="string" required={true}/>
+ <Arg name="label" type="boolean" default={false}/>
+ <Arg name="badge" type="list" required={true}/>
+ <Arg name="click" type="action"/>
+ <Arg name="mouseenter" type="action"/>
+ <Arg name="content" type="view"/>
+ <Let name="total" value={sum(args.badge, "weight")}/>
+ <Let name="names" value={pluck(args.badge, "label")}/>
+ <html:button class="launcher-tile" aria-label={args.title}>
+  <On event="click"><Invoke action={args.click}/></On>
+  <On event="mouseenter"><Invoke action={args.mouseenter}/></On>
+  <html:span class="launcher-tile-icon"><obsidian:icon name={args.icon}/></html:span>
+  <html:span class="launcher-tile-label" when={args.label}>{args.title}</html:span>
+  <pill accent={true} class="launcher-tile-badge" when={total > 0}
+   tooltip={join(take(names, 10), "\n") + if(length(names) > 10, "\n…and " + (length(names) - 10) + " more", "")}>{if(total > 99, "99+", total)}</pill>
+  <Slot name="content"/>
+ </html:button>
+</Component>
+<Component name="launcher-flyout">
+ <Arg name="group" type="record" required={true}/>
+ <Arg name="limit" type="number" required={true}/>
+ <Arg name="counts" type="record" required={true}/>
+ <Arg name="pick" type="action"/>
+ <Let name="items" value={list(args.group.items)}/>
+ <html:div class="launcher-flyout">
+  <html:div class="launcher-flyout-title">{args.group.title ?? ""}</html:div>
+  <html:div class="launcher-flyout-list" css:max-height={args.limit * 2.1 + "em"}>
+   <Each items={depthFirst(items, "items")} as="item" key={index}>
+    <Choose when={item.type == "group"}>
+     <html:div class="launcher-flyout-subtitle">{item.title ?? ""}</html:div>
+     <Else>
+      <launcher-entry item={item} count={sum(list(get(args.counts, item.path)), "weight")}><On event="pick"><Invoke action={args.pick}/></On></launcher-entry>
+     </Else>
+    </Choose>
+   </Each>
+   <html:div class="launcher-empty" when={length(items) == 0}>Empty group.</html:div>
+  </html:div>
+ </html:div>
+</Component>
+<Component name="launcher-entry">
+ <Arg name="item" type="record" required={true}/>
+ <Arg name="count" type="number" default={0}/>
+ <Arg name="pick" type="action"/>
+ <html:div class="launcher-flyout-entry">
+  <On event="click"><Invoke action={args.pick}/><Invoke command="obsidian/openBookmark" item={args.item} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick"><Choose when={event.button == 1}><Invoke command="obsidian/openBookmark" item={args.item} newTab={true}/></Choose></On>
+  <html:span class="launcher-flyout-entry-icon"><obsidian:icon name={obsidian:bookmarkIcon(args.item)}/></html:span>
+  <html:span class="launcher-flyout-entry-label">{obsidian:bookmarkName(args.item)}</html:span>
+  <pill class="launcher-flyout-entry-count" when={args.count > 0}>{if(args.count > 99, "99+", args.count)}</pill>
+ </html:div>
+</Component>
+<Component name="launcher-chips">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="content" type="view" let:item="record"/>
+ <html:div class="launcher-chip-row" when={length(args.items) > 0}>
+  <Each items={args.items} as="item" key={index}><Slot name="content" item={item}/></Each>
+ </html:div>
+</Component>
+<Component name="launcher-chip">
+ <Arg name="item" type="record" required={true}/>
+ <html:div class="launcher-chip">
+  <On event="click"><Invoke command="obsidian/openBookmark" item={args.item} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick"><Choose when={event.button == 1}><Invoke command="obsidian/openBookmark" item={args.item} newTab={true}/></Choose></On>
+  <html:span class="launcher-chip-icon"><obsidian:icon name={obsidian:bookmarkIcon(args.item)}/></html:span>
+  <html:span class="launcher-chip-label">{obsidian:bookmarkName(args.item)}</html:span>
+ </html:div>
+</Component>

@@ -1,0 +1,86 @@
+<Component name="status" description="Show a Discord user's status and activity">
+ <Arg name="userId" type="string" required={true}/>
+ <Arg name="showActivity" type="boolean" default={true}/>
+ <Arg name="hideProfile" type="boolean" default={false}/>
+ <Host css:position="relative"/>
+ <Read name="presence" from="presence" userId={args.userId}/>
+ <Let name="connection" value={if(presence.connected, "connection-status", "connection-status disconnected")}/>
+ <html:div class={if(args.hideProfile, "discord-status-container hide-profile", "discord-status-container")}>
+  <Choose when={presence.problem != null}>
+   <html:div class="discord-error" style="color: var(--text-error); padding: 16px; text-align: center; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 12px;">{"❌ " + presence.problem}</html:div>
+   <Else>
+    <Choose when={presence.profile != null}>
+     <html:div class="discord-status-wrapper">
+      <html:div class="discord-avatar">
+       <html:img src={presence.profile.avatar} alt={presence.profile.alt}/>
+       <html:div class="status-indicator" css:background-color={presence.profile.color}/>
+      </html:div>
+      <html:div class="discord-info">
+       <html:div class="discord-username">{presence.profile.name}</html:div>
+       <html:div class="discord-status-text">{presence.profile.status}</html:div>
+       <html:div class="custom-status" when={presence.profile.custom != null}>{presence.profile.custom}</html:div>
+      </html:div>
+     </html:div>
+     <Each items={if(args.showActivity, presence.activities, array())} as="activity" key={activity.key}>
+      <activity activity={activity}/>
+     </Each>
+     <html:div class={connection}/>
+     <Else>
+      <html:div class={connection}/>
+      <html:div class="discord-status-wrapper">
+       <html:div class="discord-avatar">
+        <html:div class="loading-placeholder" style="width:clamp(32px, 12vw, 48px); height:clamp(32px, 12vw, 48px); border-radius:50%;"/>
+        <html:div class="loading-placeholder status-indicator" style="width:clamp(12px, 4vw, 16px); height:clamp(12px, 4vw, 16px); border-radius:50%;"/>
+       </html:div>
+       <html:div class="discord-info">
+        <html:div class="discord-username loading-placeholder" style="width:60%; height:clamp(14px, 4vw, 16px); border-radius:4px;"/>
+        <html:div class="discord-status-text loading-placeholder" style="width:40%; height:clamp(11px, 3.2vw, 13px); border-radius:4px; margin-top:4px;"/>
+       </html:div>
+      </html:div>
+     </Else>
+    </Choose>
+   </Else>
+  </Choose>
+ </html:div>
+ <html:div class="discord-tooltip"/>
+</Component>
+<Component name="activity">
+ <Arg name="activity" type="record" required={true}/>
+ <Choose when={args.activity.application != null}>
+  <Read name="icon" from="icon" application={args.activity.application}/>
+  <card activity={args.activity} artwork={icon}/>
+  <Else><card activity={args.activity} artwork={args.activity.artwork}/></Else>
+ </Choose>
+</Component>
+<Component name="card">
+ <Arg name="activity" type="record" required={true}/>
+ <Arg name="artwork" type="string"/>
+ <html:div class="discord-activity-card" data-key={args.activity.key}>
+  <Each items={array(args.artwork ?? "")} as="address" key={address}>
+   <artwork address={address} title={args.activity.name}/>
+  </Each>
+  <html:div class="activity-info">
+   <html:div class="activity-title">{args.activity.name}</html:div>
+   <html:div class="activity-subtitle">{args.activity.subtitle}</html:div>
+  </html:div>
+  <html:div class="activity-controls">
+   <timer when={args.activity.start != null} start={args.activity.start}/>
+  </html:div>
+ </html:div>
+</Component>
+<Component name="artwork">
+ <Arg name="address" type="string" required={true}/>
+ <Arg name="title" type="string" required={true}/>
+ <State name="loaded" initial={false}>
+  <html:div class={if(loaded, "activity-artwork has-image", "activity-artwork")}>
+   <html:img when={args.address != ""} src={args.address} alt={args.title + " artwork"} class={if(loaded, "loaded", null)}>
+    <On event="load"><Invoke command="std/commit" location={state.loaded} operation="set" value={true}/></On>
+   </html:img>
+  </html:div>
+ </State>
+</Component>
+<Component name="timer">
+ <Arg name="start" type="number" required={true}/>
+ <Read name="now" from="obsidian/clock" interval={1000}/>
+ <html:div class="activity-timer">{elapsed(args.start, now)}</html:div>
+</Component>

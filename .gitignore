@@ -12,21 +12,11 @@ node_modules
 # They should be uploaded to GitHub releases instead.
 main.js
 
-# Validation bundle
-scripts/.components-bundle.mjs
-
-# Auto-generated component registry
-src/components.register.ts
-
 # Exclude sourcemaps
 *.map
 
 # obsidian
 data.json
-calendar.json
-components-widget-layout.json
-map-config.json
-llm.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
@@ -34,9 +24,19 @@ llm.json
 
 *.md
 !README.md
-!TESTING.md
 scripts/*.ps1
 
 images/*
 !images/preview.png
-!images/permissions.png
+# e2e run output
+tests/e2e/out/
+tests/e2e/out-*.txt
+!tests/e2e/fixtures/**/*.md
+
+# Built recipes are what people copy into their vault
+!recipes/dist/
+
+# Public docs (other docs/*.md are private notes)
+!docs/components.md
+!docs/built-ins.md
+!docs/recipes.md

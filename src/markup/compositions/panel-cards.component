@@ -1,0 +1,45 @@
+<Component name="panel-cards">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="empty" type="string"/>
+ <Arg name="content" type="view" let:row="record" let:index="number"/>
+ <html:div class="c-panels-container" when={length(args.items) > 0 || args.empty != null}>
+  <Each items={args.items} as="row" key={index}><Slot name="content" row={row} index={index}/></Each>
+  <html:div class="c-cards-empty" when={length(args.items) == 0}>{args.empty}</html:div>
+ </html:div>
+</Component>
+<Component name="panel-card">
+ <Arg name="path" type="string" default=""/>
+ <Arg name="title" type="string"/>
+ <Arg name="cover" type="string"/>
+ <Arg name="subtitle" type="string"/>
+ <Arg name="description" type="string"/>
+ <Arg name="footer" type="string"/>
+ <Arg name="meter" type="number"/>
+ <Arg name="badges" type="view"/>
+ <Arg name="tags" type="view"/>
+ <html:div class={classes("c-panel-card", if(args.cover, "has-cover"))} css:background-image={cssUrl(args.cover)}
+  css:background-size={if(args.cover, "cover", null)} css:background-position={if(args.cover, "center", null)} css:background-repeat={if(args.cover, "no-repeat", null)}>
+  <On event="click" when={args.path != ""}><Invoke command="obsidian/open" path={args.path} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick" when={args.path != ""}><Choose when={event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={true}/></Choose></On>
+  <html:div class="c-panel-content">
+   <html:div class="c-panel-main">
+    <html:div class="c-panel-header">
+     <html:h2 class="c-panel-title"><html:a class="internal-link" href={args.path}>{args.title ?? basename(args.path)}</html:a></html:h2>
+     <html:div class="c-panel-badges" empty="omit"><Slot name="badges"/></html:div>
+    </html:div>
+    <html:p class="c-panel-subtitle" empty="omit">{args.subtitle}</html:p>
+    <html:p class="c-panel-description" empty="omit">{args.description}</html:p>
+   </html:div>
+   <html:div class="c-panel-bottom">
+    <html:div class="c-panel-progress" empty="omit"><meter percent={args.meter}/></html:div>
+    <html:div class="c-panel-tags" empty="omit"><Slot name="tags"/></html:div>
+   </html:div>
+  </html:div>
+  <html:div class="c-panel-card-footer" empty="omit">{args.footer}</html:div>
+ </html:div>
+</Component>
+<Component name="panel-badge">
+ <Arg name="name" type="string" required={true}/>
+ <Arg name="text" type="string"/>
+ <pill class="c-panel-badge" when={args.text != null}><Host data-badge={args.name}/>{args.text}</pill>
+</Component>

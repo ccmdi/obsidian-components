@@ -1,0 +1,26 @@
+<Component name="filter-bar">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="status" type="string" default=""/>
+ <Arg name="selected" type="string" default="all"/>
+ <Arg name="search" type="string" default="name"/>
+ <Arg name="remember" type="string" required={true}/>
+ <Arg name="content" type="view" let:items="list"/>
+ <Read name="memory" from="obsidian/propertyLocation" path={host.path} property={args.remember}/>
+ <Let name="statuses" value={distinct(args.items, args.status)}/>
+ <html:div class="c-cards-wrapper" when={length(args.items) > 0}>
+  <State name="chosen" initial={if(includes(statuses, args.selected), args.selected, "all")}>
+   <State name="filter" initial={memory.value}>
+    <Let name="shown" value={search(if(chosen == "all", args.items, where(args.items, args.status, chosen)), filter, args.search)}/>
+    <html:div class="c-cards-controls">
+     <text-input class="c-cards-filter" placeholder="Filter by name or tags" bind={state.filter}>
+      <On event="input"><Invoke command="std/commit" location={memory} operation="set" value={event.value} quiet={500}/></On>
+     </text-input>
+     <select-input class="c-cards-status" bind={state.chosen} options={append(statuses, "all")}>
+      <template:label>{capitalize(option)}</template:label>
+     </select-input>
+    </html:div>
+    <Slot name="content" items={shown}/>
+   </State>
+  </State>
+ </html:div>
+</Component>

@@ -1,0 +1,73 @@
+<Component name="places" description="Display visited places statistics from a folder or frontmatter data">
+ <Arg name="source" type="any" required={true}/>
+ <Arg name="showFlags" type="boolean" default={true}/>
+ <Arg name="showStateTable" type="boolean" default={false}/>
+ <Arg name="countryField" type="string" default="place.country"/>
+ <Arg name="stateField" type="string" default="place.state"/>
+ <Arg name="localityField" type="string" default="place.locality"/>
+ <Arg name="scoreField" type="string" default="score"/>
+ <Arg name="excludeTag" type="string" default=""/>
+ <Choose when={typeOf(args.source) == "list"}>
+  <places-view places={select(args.source, record("country", array(args.countryField, "country"), "state", array(args.stateField, "state"),
+   "locality", array(args.localityField, "locality"), "score", array(args.scoreField, "score")))} flags={args.showFlags} table={args.showStateTable}/>
+  <Else>
+   <Let name="target" value={trim(args.source)}/>
+   <Choose when={target == ""}>
+    <places-view places={list(null)} flags={args.showFlags} table={args.showStateTable}/>
+    <Else>
+     <Read name="entry" from="obsidian/entry" path={target}/>
+     <Read name="notes" from="obsidian/rows" query={if(entry.kind == "folder", "file.inFolder(" + json(target) + ")", target)}/>
+     <places-view places={select(if(args.excludeTag != "", excluding(notes, "tags", args.excludeTag), notes), record("country", args.countryField, "state", args.stateField,
+      "locality", args.localityField, "score", args.scoreField))} flags={args.showFlags} table={args.showStateTable}/>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>
+<Component name="places-view">
+ <Arg name="places" type="list" required={true}/>
+ <Arg name="flags" type="boolean" required={true}/>
+ <Arg name="table" type="boolean" required={true}/>
+ <Let name="countries" value={distinct(sortAscending(args.places, "country"), "country")}/>
+ <Let name="states" value={distinct(sortAscending(args.places, "state"), "state")}/>
+ <Let name="scores" value={sortDescending(group(args.places, "state", "score"), "median")}/>
+ <html:div class="places-wrapper">
+  <html:div class="places-section">
+   <html:div class="places-stat">{length(countries) + " countries visited"}</html:div>
+   <html:ul class="places-list places-countries">
+    <Each items={countries} as="country" key={country}>
+     <html:li class="places-item">
+      <html:img class="places-flag" src={"https://flagsapi.com/" + uppercase(country) + "/flat/24.png"} alt={country} css:contain="size" css:contain-intrinsic-size="24px 24px" css:aspect-ratio="1" when={args.flags && length(country) == 2}/>
+      <html:span class="places-name">{country}</html:span>
+     </html:li>
+    </Each>
+   </html:ul>
+  </html:div>
+  <html:div class="places-section">
+   <html:div class="places-stat">{length(states) + " states visited"}</html:div>
+   <html:p class="places-inline-list" when={length(states) > 0}>{join(states, ", ")}</html:p>
+  </html:div>
+  <html:div class="places-section">
+   <html:div class="places-stat">{length(distinct(args.places, "locality")) + " towns visited"}</html:div>
+  </html:div>
+  <html:div class="places-section places-table-section" when={args.table && max(pluck(scores, "count")) > 0}>
+   <html:table class="places-table">
+    <html:thead>
+     <html:tr><html:th>State</html:th><html:th>Median</html:th><html:th>Average</html:th><html:th>High</html:th><html:th>Low</html:th><html:th>Count</html:th></html:tr>
+    </html:thead>
+    <html:tbody>
+     <Each items={scores} as="row" key={row.key}>
+      <html:tr when={row.count > 0}>
+       <html:td>{row.key}</html:td>
+       <html:td>{row.median}</html:td>
+       <html:td>{fixed(row.mean, 2)}</html:td>
+       <html:td>{row.high}</html:td>
+       <html:td>{row.low}</html:td>
+       <html:td class="places-count"><html:span>{row.count}</html:span></html:td>
+      </html:tr>
+     </Each>
+    </html:tbody>
+   </html:table>
+  </html:div>
+ </html:div>
+</Component>

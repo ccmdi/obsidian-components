@@ -1,0 +1,14 @@
+<Component name="progress-bar" description="Display a progress bar with percentage.">
+ <Arg name="progress" type="number" default={0}/>
+ <Arg name="height" type="number" default={30}/>
+ <Arg name="backgroundColor" type="string" default="#363636"/>
+ <Arg name="barColor" type="string" default="var(--color-accent)"/>
+ <Arg name="textColor" type="string" default="white"/>
+ <Arg name="borderRadius" type="number" default={5}/>
+ <Arg name="showLabel" type="boolean" default={true}/>
+ <Let name="progress" value={max(0, min(100, args.progress))}/>
+ <html:div class="progress-bar-container" css:--pb-height={px(args.height)} css:--pb-bg-color={args.backgroundColor} css:--pb-bar-color={args.barColor} css:--pb-text-color={args.textColor} css:--pb-border-radius={px(args.borderRadius)}>
+  <html:div class="progress-bar-fill" css:width={percent(progress)}/>
+  <html:div class="progress-bar-label" when={args.showLabel}><html:span>{percent(progress)}</html:span></html:div>
+ </html:div>
+</Component>

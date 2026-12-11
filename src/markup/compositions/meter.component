@@ -1,0 +1,6 @@
+<Component name="meter">
+ <Arg name="percent" type="number"/>
+ <Arg name="class" type="string" default=""/>
+ <Let name="width" value={percent(max(0, min(100, args.percent)))}/>
+ <html:div class={classes("c-meter", args.class)} title={width} css:--progress={width} when={args.percent != null}/>
+</Component>

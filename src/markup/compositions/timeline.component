@@ -1,0 +1,89 @@
+<Component name="timeline" description="Display a timeline of periodic notes (e.g. daily notes)">
+ <Arg name="query" type="string" default=""/>
+ <Arg name="limit" type="number"/>
+ <Arg name="journalSection" type="string" default="## Journal"/>
+ <Arg name="taskSection" type="string" default=""/>
+ <Arg name="dateFormat" type="string" default=""/>
+ <Arg name="showTasks" type="boolean" default={true}/>
+ <Arg name="showJournalDropdown" type="boolean" default={true}/>
+ <Arg name="content" type="view" let:day="record"/>
+ <Read name="notes" from="obsidian/rows" query={args.query || "file.inFolder(" + json(dirname(host.path)) + ")"}/>
+ <Let name="dailyNote" value="(^|/)\d\d\d\d-\d\d-\d\d\.md$"/>
+ <Let name="dated" value={sortDescending(matching(notes, "path", dailyNote), "name")}/>
+ <Let name="cap" value={args.limit ?? 30}/>
+ <Let name="days" value={if(cap > 0, take(dated, cap), dated)}/>
+ <Let name="label" value={trim(replace(args.taskSection, "^#+\\s*", "")) || "Tasks"}/>
+ <html:div class="timeline-container">
+  <On event="mousedown" default="prevent"/>
+  <Choose when={length(days) == 0}>
+   {"No daily note files found matching query."}
+   <Else>
+    <html:div class="timeline-content">
+     <Each items={days} as="day" key={day.path}>
+      <Read name="tasks" from="obsidian/tasks" path={day.path} section={args.taskSection}/>
+      <Read name="journal" from="obsidian/section" path={day.path} heading={args.journalSection}/>
+      <timeline-day path={day.path} date={if(args.dateFormat != "", obsidian:dateFormat(day.name, args.dateFormat), day.name)}
+       label={label} tasks={if(args.showTasks, pluck(where(tasks, "done", true), "text"), list(null))}
+       journal={if(args.showJournalDropdown, journal, null)}>
+       <Slot name="content" day={record("start", obsidian:timestamp(day.name), "end", obsidian:timestamp(addDays(day.name, 1)))}/>
+      </timeline-day>
+     </Each>
+    </html:div>
+   </Else>
+  </Choose>
+ </html:div>
+</Component>
+<Component name="timeline-day">
+ <Arg name="path" type="string" required={true}/>
+ <Arg name="date" type="string" required={true}/>
+ <Arg name="label" type="string" required={true}/>
+ <Arg name="tasks" type="list" required={true}/>
+ <Arg name="journal" type="string"/>
+ <Arg name="content" type="view"/>
+ <State name="open" initial={false}>
+  <Let name="toggle" value={if(open, "Hide journal", "Show journal")}/>
+  <html:div class="note-card" data-file-path={args.path}>
+   <html:div class="note-header">
+    <html:div class="note-date">
+     <On event="mousedown" default="prevent"><Choose when={event.button == 0 || event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={event.button == 1}/></Choose></On>
+     {args.date}
+    </html:div>
+    <html:button class={classes("dropdown-button", if(open, "open"))} data-file-path={args.path} aria-label={toggle} aria-expanded={if(open, "true", "false")} title={toggle} type="button" when={args.journal != null}>
+     <On event="click"><Invoke command="std/commit" location={state.open} operation="toggle"/></On>
+     <On event="mousedown"/>
+     <obsidian:icon name="notebook-pen"/>
+    </html:button>
+   </html:div>
+   <html:div class="tasks-container" when={length(args.tasks) > 0}>
+    <html:div class="tl-task-section">{args.label}</html:div>
+    <timeline-tasks tasks={args.tasks} source={args.path}/>
+   </html:div>
+   <Slot name="content"/>
+   <html:div class={classes("journal-content", if(open, "visible"))} data-file-path={args.path} when={args.journal != null}>
+    <html:div class="journal-content-inner">
+     <html:div class="journal-text"><On event="mousedown"/><inline-markdown text={args.journal} source={args.path}/></html:div>
+    </html:div>
+   </html:div>
+  </html:div>
+ </State>
+</Component>
+<Component name="timeline-done">
+ <Arg name="notes" type="list" required={true}/>
+ <Each items={args.notes} as="note" key={note.path}>
+  <html:div class="tasks-container tl-elsewhere">
+   <html:div class="tl-task-section tl-elsewhere-note">
+    <On event="mousedown"><Choose when={event.button == 0 || event.button == 1}><Invoke command="obsidian/open" path={note.path} newTab={event.button == 1}/></Choose></On>
+    {replace(leaf(note.path), "\\.md$", "")}
+   </html:div>
+   <timeline-tasks tasks={note.tasks} source={note.path}/>
+  </html:div>
+ </Each>
+</Component>
+<Component name="timeline-tasks">
+ <Arg name="tasks" type="list" required={true}/>
+ <Arg name="source" type="string" required={true}/>
+ <Let name="footnote" value="\[\^[^\]]+\]"/>
+ <html:ul class="tl-task-list" role="list">
+  <Each items={args.tasks} as="task" key={index}><html:li class="task-item"><html:span class="task-text"><inline-markdown text={replace(task, footnote, "")} source={args.source}/></html:span></html:li></Each>
+ </html:ul>
+</Component>

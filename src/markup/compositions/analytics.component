@@ -1,0 +1,68 @@
+<Component name="analytics">
+ <Arg name="searchFolder" type="string" default=""/>
+ <Arg name="colors" type="string" default="colorful"/>
+ <Arg name="showTitle" type="boolean" default={true}/>
+ <Arg name="showInlineList" type="boolean" default={true}/>
+ <Read name="stats" from="obsidian/linkStats" folder={args.searchFolder}/>
+ <Let name="pages" value={stats.totalPages}/>
+ <Let name="internal" value={fixed(if(pages > 0, stats.totalInternalLinks / pages, 0), 1)}/>
+ <Let name="unresolved" value={fixed(if(pages > 0, stats.totalUnresolvedLinks / pages, 0), 1)}/>
+ <html:h2 when={args.showTitle}>{if(args.searchFolder != "", "Analytics: " + args.searchFolder, "Vault Analytics")}</html:h2>
+ <html:div class="vault-analytics-grid">
+  <analytics-card colors={args.colors} color="var(--color-accent)" title="CONNECTION HEALTH" share={pages - length(stats.islands)} of={pages} suffix="connected"
+   subtitle={length(stats.islands) + " islands, " + length(stats.wellConnected) + " bridges"}/>
+  <analytics-card colors={args.colors} color="var(--color-green)" title="KNOWLEDGE DEPTH" share={stats.substantialNotes} of={pages} suffix="substantial"
+   subtitle={stats.substantialNotes + " notes >1k chars"}/>
+  <analytics-card colors={args.colors} color="var(--color-purple)" title="INTERNAL LINKS" value={internal} suffix="per note"
+   subtitle={stats.totalInternalLinks + " note-to-note"}/>
+  <analytics-card colors={args.colors} color="var(--color-blue)" title="UNRESOLVED LINKS" value={"" + stats.totalUnresolvedLinks} suffix="unresolved"
+   subtitle={unresolved + " per note"}/>
+  <analytics-card colors={args.colors} color="var(--color-orange)" title="FRESHNESS" share={stats.recentlyActive} of={pages} suffix="active"
+   subtitle={stats.recentlyActive + " updated this week"}/>
+  <analytics-card colors={args.colors} color="var(--color-red)" title="MAINTENANCE" share={stats.staleNotes} of={pages} suffix="stale"
+   subtitle={stats.staleNotes + " notes >90 days old"}/>
+  <analytics-card colors={args.colors} color="var(--color-yellow)" title="ORGANIZATION" share={stats.taggedNotes} of={pages} suffix="tagged"
+   subtitle={stats.totalTags + " tags total"}/>
+  <analytics-card colors={args.colors} color="var(--color-cyan)" title="CONTENT QUALITY" share={stats.developedNotes} of={length(stats.notesWithContent)} suffix="developed"
+   subtitle={stats.shortNotes + " stub notes <200 chars"}/>
+  <analytics-card colors={args.colors} color="var(--color-pink)" title="KNOWLEDGE SIZE" value={"" + pages} suffix="notes"
+   subtitle={round(stats.totalSize / 1000) + "k chars, " + round(stats.avgSize) + " avg"}/>
+ </html:div>
+ <Choose when={args.showInlineList}>
+  <analytics-section title="Authorities" items={stats.authorities} template={"[[{link}]] ({inlinks})"}/>
+  <analytics-section title="Hubs" items={stats.hubs} template={"[[{link}]] ({internalOutlinks})"}/>
+  <analytics-section title="Bridges" items={stats.wellConnected} template={"[[{link}]] ({inlinks}↔{internalOutlinks})"}/>
+  <analytics-section title="Islands" items={stats.islands} template={"[[{link}]]"}/>
+  <analytics-section title="Dead-ends" items={stats.deadEnds} template={"[[{link}]] ({inlinks}→)"}/>
+  <analytics-section title="Orphans" items={stats.orphans} template={"[[{link}]] (→{outlinks})"}/>
+  <html:p when={length(stats.topMissingLinks) > 0}>
+   <html:strong>{"Missing Notes: "}</html:strong>
+   <Each items={stats.topMissingLinks} as="missing" key={index}>
+    <Choose when={index > 0}>{" • "}</Choose>
+    <html:a href={obsidian:searchUrl("/" + escapeRegExp("[[" + missing.name + "]]") + "/")}>{missing.name}</html:a>
+    {" (" + missing.count + ")"}
+   </Each>
+  </html:p>
+ </Choose>
+</Component>
+<Component name="analytics-card">
+ <Arg name="colors" type="string" required={true}/>
+ <Arg name="color" type="string" required={true}/>
+ <Arg name="title" type="string" required={true}/>
+ <Arg name="share" type="number"/>
+ <Arg name="of" type="number"/>
+ <Arg name="value" type="string"/>
+ <Arg name="suffix" type="string" required={true}/>
+ <Arg name="subtitle" type="string" required={true}/>
+ <stat-card title={args.title} color={if(args.colors == "false", "var(--text-muted)", if(args.colors == "accent", "var(--color-accent)", args.color))}
+  value={args.value ?? if(args.of > 0, round(args.share / args.of * 100), 0) + "%"} suffix={args.suffix} subtitle={args.subtitle}/>
+</Component>
+<Component name="analytics-section">
+ <Arg name="title" type="string" required={true}/>
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="template" type="string" required={true}/>
+ <html:p when={length(args.items) > 0}>
+  <html:strong>{args.title + ": "}</html:strong>
+  <obsidian:markdown text={join(templated(take(args.items, 3), args.template), " • ")} source={host.path}/>
+ </html:p>
+</Component>

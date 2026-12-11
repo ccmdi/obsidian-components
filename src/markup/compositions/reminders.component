@@ -1,0 +1,328 @@
+<Component name="reminders" description="Display incomplete tasks from matched notes, flat or tiered by disclosure depth">
+ <Arg name="query" type="string" default=""/>
+ <Arg name="data" type="any"/>
+ <Arg name="property" type="string" default=""/>
+ <Arg name="subtitle" type="string" default=""/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <Arg name="groups" type="list"/>
+ <Arg name="title" type="string" default="Reminders"/>
+ <Arg name="monthsBack" type="number" default={6}/>
+ <Arg name="showAges" type="boolean" default={false}/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <Arg name="showCount" type="boolean" default={true}/>
+ <Arg name="sort" type="string" default="age"/>
+ <Arg name="showHeader" type="boolean" default={true}/>
+ <Arg name="limit" type="number"/>
+ <Choose when={args.data != null || args.property != ""}>
+  <reminders-rows rows={list(args.data)} property={args.property} title={args.title} showHeader={args.showHeader} subtitle={args.subtitle}
+   badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/>
+  <Else>
+   <Choose when={length(list(args.groups)) > 0}>
+    <reminders-tiers tiers={args.groups} title={args.title} showHeader={args.showHeader} showCount={args.showCount} showAges={args.showAges} colorAges={args.colorAges}/>
+    <Else>
+     <reminders-flat query={args.query} title={args.title} showHeader={args.showHeader} showCount={args.showCount} monthsBack={args.monthsBack}
+      showAges={args.showAges} colorAges={args.colorAges} sort={args.sort} limit={args.limit ?? 20}/>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>
+<Component name="reminders-header">
+ <Arg name="title" type="string" default=""/>
+ <Arg name="count" type="number"/>
+ <html:div class="reminders-header">
+  <html:h3 class="reminders-title">{if(args.title != "", args.title, "Reminders")}</html:h3>
+  <pill accent={true} class="reminders-count" when={args.count != null}>{args.count}</pill>
+ </html:div>
+</Component>
+<Component name="reminders-tiers">
+ <Arg name="tiers" type="list" required={true}/>
+ <Arg name="title" type="string" default=""/>
+ <Arg name="showHeader" type="boolean" default={true}/>
+ <Arg name="showCount" type="boolean" default={true}/>
+ <Arg name="showAges" type="boolean" default={false}/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <Read name="kept" from="obsidian/device" key={"components-reminders:" + host.path}/>
+ <Let name="total" value={sum(args.tiers, "tasks.length") + sum(flatten(pluck(args.tiers, "groups")), "tasks.length")}/>
+ <State name="expanded" in={kept} initial={record()}>
+  <html:div class="reminders-container reminders-tiered">
+   <reminders-header when={args.showHeader} title={args.title} count={if(args.showCount, total, null)}/>
+   <Each items={args.tiers} as="tier" key={index}>
+    <reminder-tier label={tier.label} open={tier.open ?? "groups"} note={tier.note ?? ""} template={tier.template ?? ""} section={tier.section ?? ""}
+     tasks={list(tier.tasks)} groups={list(tier.groups)} badge={tier.badge ?? ""} badgeScale={tier.badgeScale} progress={tier.progress ?? ""} progressIf={tier.progressIf ?? ""}
+     expanded={expanded} bind={state.expanded} showAges={args.showAges} colorAges={args.colorAges}/>
+   </Each>
+  </html:div>
+ </State>
+</Component>
+<Component name="reminder-tier">
+ <Arg name="label" type="string" required={true}/>
+ <Arg name="open" type="string" default="groups"/>
+ <Arg name="note" type="string" default=""/>
+ <Arg name="template" type="string" default=""/>
+ <Arg name="section" type="string" default=""/>
+ <Arg name="tasks" type="list" default={list(null)}/>
+ <Arg name="groups" type="list" default={list(null)}/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <Arg name="expanded" type="record" required={true}/>
+ <Arg name="bind" type="record" required={true}/>
+ <Arg name="showAges" type="boolean" default={false}/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <Let name="count" value={length(args.tasks) + sum(args.groups, "tasks.length")}/>
+ <Let name="key" value={"t:" + args.label}/>
+ <Let name="shown" value={get(args.expanded, key) ?? args.open != "none"}/>
+ <collapsible class={classes("rem-tier", if(count == 0, "clear"))} headerClass="rem-tier-header" bodyClass="rem-tier-body"
+  collapsed={!shown} expandable={length(args.tasks) > 0 || length(args.groups) > 0}>
+  <On event="toggle"><Invoke command="std/commit" location={args.bind} operation="set" path={array(key)} value={!shown}/></On>
+  <template:header>
+   <reminder-tier-label label={args.label} note={args.note} template={args.template}/>
+   <pill class="rem-count">{count}</pill>
+  </template:header>
+  <Choose when={length(args.groups) > 0}>
+   <Each items={args.groups} as="group" key={group.path + "\n" + group.name}>
+    <Let name="groupKey" value={"s:" + args.label + "/" + group.name}/>
+    <Let name="open" value={get(args.expanded, groupKey) ?? args.open == "tasks"}/>
+    <reminder-group name={group.name} path={group.path} note={group.note} badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}
+     count={"" + length(group.tasks)} collapsed={!open} expandable={length(group.tasks) > 0}>
+     <On event="toggle"><Invoke command="std/commit" location={args.bind} operation="set" path={array(groupKey)} value={!open}/></On>
+     <Each items={group.tasks} as="task" key={task.key}>
+      <reminder-note-task task={task} section={args.section} showAges={args.showAges} colorAges={args.colorAges}/>
+     </Each>
+    </reminder-group>
+   </Each>
+   <Else>
+    <Choose when={length(args.tasks) > 0}>
+     <html:div class="reminders-list">
+      <Each items={args.tasks} as="task" key={task.key}>
+       <reminder-note-task task={task} section={args.section} showAges={args.showAges} colorAges={args.colorAges}/>
+      </Each>
+     </html:div>
+     <Else><html:div class="reminders-empty rem-clear">Clear.</html:div></Else>
+    </Choose>
+   </Else>
+  </Choose>
+ </collapsible>
+</Component>
+<Component name="reminder-tier-label">
+ <Arg name="label" type="string" required={true}/>
+ <Arg name="note" type="string" default=""/>
+ <Arg name="template" type="string" default=""/>
+ <Choose when={args.note == ""}>
+  <html:span class="rem-tier-label">{args.label}</html:span>
+  <Else>
+   <Let name="path" value={if(matches(args.note, "\\.(md|base|canvas)$"), args.note, args.note + ".md")}/>
+   <Let name="stem" value={replace(path, "\\.md$", "")}/>
+   <Read name="target" from="obsidian/entry" path={path}/>
+   <html:span class="rem-tier-label rem-tier-link">
+    <On event="click">
+     <Choose when={target.kind == "file"}>
+      <Invoke command="obsidian/open" path={path}/>
+      <Else><Choose when={args.template != ""}><Invoke command="obsidian/openOrCreate" folder={dirname(stem)} name={leaf(stem)} template={args.template}/></Choose></Else>
+     </Choose>
+    </On>
+    {args.label}
+   </html:span>
+  </Else>
+ </Choose>
+</Component>
+<Component name="reminder-group">
+ <Arg name="name" type="string" required={true}/>
+ <Arg name="path" type="string" default=""/>
+ <Arg name="note" type="any"/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <Arg name="count" type="string" default=""/>
+ <Arg name="accent" type="boolean" default={false}/>
+ <Arg name="collapsed" type="boolean" default={false}/>
+ <Arg name="expandable" type="boolean" default={true}/>
+ <Arg name="toggle" type="action"/>
+ <Arg name="content" type="view"/>
+ <Let name="badge" value={if(args.badge != "", member(args.note, args.badge), null)}/>
+ <Let name="percent" value={if(args.progress != "" && (args.progressIf == "" || member(args.note, args.progressIf)), toNumber(member(args.note, args.progress)), null)}/>
+ <collapsible class="rem-sub" headerClass="rem-sub-header" bodyClass="rem-sub-body reminders-list" collapsed={args.collapsed} expandable={args.expandable}>
+  <On event="toggle"><Invoke action={args.toggle}/></On>
+  <template:header>
+   <html:span class="rem-sub-label rem-tier-link">
+    <On event="click"><Choose when={args.path != ""}><Invoke command="obsidian/open" path={args.path} newTab={event.ctrlKey || event.metaKey}/></Choose></On>
+    <On event="auxclick"><Choose when={args.path != "" && event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={true}/></Choose></On>
+    {args.name}
+   </html:span>
+   <pill when={badge != null && badge != 0 && badge != ""} heat={if(args.badgeScale != null && args.badgeScale != 0 && typeOf(badge) == "number", badge / args.badgeScale, null)}>{badge}</pill>
+   <meter percent={percent}/>
+   <pill class="rem-count" accent={args.accent} when={args.count != ""}>{args.count}</pill>
+  </template:header>
+  <Slot name="content"/>
+ </collapsible>
+</Component>
+<Component name="reminder-task">
+ <Arg name="text" type="string" required={true}/>
+ <Arg name="path" type="string" required={true}/>
+ <Arg name="indent" type="number" default={0}/>
+ <Arg name="done" type="boolean" default={false}/>
+ <Arg name="checked" type="boolean" default={false}/>
+ <Arg name="disabled" type="boolean" default={false}/>
+ <Arg name="completing" type="boolean" default={false}/>
+ <Arg name="age" type="number"/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <Arg name="leave" type="string"/>
+ <Arg name="check" type="action"/>
+ <Let name="footnote" value="\[\^[^\]]+\]"/>
+ <Let name="color" value={if(!args.colorAges, "var(--text-muted)", if(args.age < 7, "rgba(0, 0, 0, 0)", if(args.age < 14, "rgba(244, 67, 54, 0.5)", if(args.age < 21, "rgba(244, 67, 54, 0.7)", "rgba(244, 67, 54, 0.9)"))))}/>
+ <html:div class={classes("reminder-item", if(args.done, "done"), if(args.completing, "completing"))} css:margin-left={if(args.indent > 0, args.indent * 1.2 + "em", null)}
+  leave={args.leave} linger={300}>
+  <On event="click"><Invoke command="obsidian/open" path={args.path} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick"><Choose when={event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={true}/></Choose></On>
+  <html:input class="reminder-checkbox task-list-item-checkbox" type="checkbox" checked={args.checked} disabled={args.disabled}>
+   <On event="click" default="prevent"><Invoke action={args.check}/></On>
+   <On event="auxclick"/>
+  </html:input>
+  <html:span class="reminder-text"><inline-markdown text={replace(args.text, footnote, "")} source={args.path}/></html:span>
+  <html:span class="reminder-age" when={args.age != null && args.age >= 7}><html:span css:color={color} css:font-weight="bold">{"(" + args.age + " days old)"}</html:span></html:span>
+ </html:div>
+</Component>
+<Component name="reminder-note-task">
+ <Arg name="task" type="record" required={true}/>
+ <Arg name="section" type="string" default=""/>
+ <Arg name="showAges" type="boolean" default={false}/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <State name="ticking" initial={record("alike", null)}>
+  <Let name="completing" value={ticking.alike != null && ticking.alike == args.task.alike}/>
+  <reminder-task text={args.task.text} path={args.task.path} indent={args.task.indent} checked={completing} disabled={completing} completing={completing}
+   age={if(args.showAges, args.task.age, null)} colorAges={args.colorAges} leave="completed">
+   <On event="check">
+    <Choose when={event.checked}>
+     <Invoke command="std/commit" location={state.ticking} operation="set" path={array("alike")} value={args.task.alike}/>
+     <Invoke command="obsidian/tick" path={args.task.path} section={args.section} text={args.task.text}/>
+     <Then as="ticked"/>
+     <Choose when={!ticked}><Invoke command="std/commit" location={state.ticking} operation="set" path={array("alike")} value={null}/></Choose>
+    </Choose>
+   </On>
+  </reminder-task>
+ </State>
+</Component>
+<Component name="reminders-rows">
+ <Arg name="rows" type="list" default={list(null)}/>
+ <Arg name="property" type="string" default=""/>
+ <Arg name="title" type="string" default=""/>
+ <Arg name="showHeader" type="boolean" default={true}/>
+ <Arg name="subtitle" type="string" default=""/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <html:div class="reminders-container">
+  <reminders-header when={args.showHeader} title={args.title}/>
+  <html:div class="reminders-subtitle" when={args.subtitle != ""}>{args.subtitle}</html:div>
+  <Choose when={args.property != ""}>
+   <Read name="stored" from="obsidian/propertyLocation" path={host.path} property={args.property}/>
+   <reminder-rows rows={list(stored.value)} bind={stored} badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/>
+   <Else><reminder-rows rows={args.rows} badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/></Else>
+  </Choose>
+ </html:div>
+</Component>
+<Component name="reminder-rows">
+ <Arg name="rows" type="list" required={true}/>
+ <Arg name="bind" type="record"/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <html:div class="reminders-empty" when={length(args.rows) == 0}>Nothing here.</html:div>
+ <Each items={args.rows} as="row" key={index}>
+  <reminder-row row={row} at={index} bind={args.bind} badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/>
+ </Each>
+</Component>
+<Component name="reminder-row">
+ <Arg name="row" type="record" required={true}/>
+ <Arg name="at" type="number" required={true}/>
+ <Arg name="bind" type="record"/>
+ <Arg name="badge" type="string" default=""/>
+ <Arg name="badgeScale" type="number"/>
+ <Arg name="progress" type="string" default=""/>
+ <Arg name="progressIf" type="string" default=""/>
+ <Let name="tasks" value={list(args.row.tasks)}/>
+ <Let name="done" value={length(where(tasks, "done", true))}/>
+ <Let name="stored" value={if(args.row.collapsed, true, false)}/>
+ <State name="folded" initial={stored}>
+  <Let name="collapsed" value={if(args.bind != null, stored, folded)}/>
+  <reminder-group name={"" + (args.row.name ?? "")} path={"" + (args.row.path ?? "")} note={args.row} badge={args.badge} badgeScale={args.badgeScale}
+   progress={args.progress} progressIf={args.progressIf} count={if(length(tasks) > 0, done + "/" + length(tasks), "")} accent={done == length(tasks)}
+   collapsed={collapsed} expandable={length(tasks) > 0}>
+   <On event="toggle">
+    <Choose when={args.bind != null}>
+     <Invoke command="std/commit" location={args.bind} operation="set" path={array(args.at, "collapsed")} value={!collapsed}/>
+     <Else><Invoke command="std/commit" location={state.folded} operation="set" value={!collapsed}/></Else>
+    </Choose>
+   </On>
+   <Each items={tasks} as="task" key={index}>
+    <reminder-row-task text={"" + task.text} path={"" + (args.row.path ?? "")} indent={task.indent ?? 0} done={if(task.done, true, false)} at={array(args.at, "tasks", index, "done")} bind={args.bind}/>
+   </Each>
+  </reminder-group>
+ </State>
+</Component>
+<Component name="reminder-row-task">
+ <Arg name="text" type="string" required={true}/>
+ <Arg name="path" type="string" required={true}/>
+ <Arg name="indent" type="number" default={0}/>
+ <Arg name="done" type="boolean" default={false}/>
+ <Arg name="at" type="list" required={true}/>
+ <Arg name="bind" type="record"/>
+ <State name="writing" initial={record("checked", null)}>
+  <reminder-task text={args.text} path={args.path} indent={args.indent} done={args.done} checked={writing.checked ?? args.done} disabled={writing.checked != null}>
+   <On event="check">
+    <Choose when={args.bind != null}>
+     <Invoke command="std/commit" location={state.writing} operation="set" path={array("checked")} value={event.checked}/>
+     <Invoke command="std/commit" location={args.bind} operation="set" path={args.at} value={event.checked}/>
+     <Invoke command="std/commit" location={state.writing} operation="set" path={array("checked")} value={null}/>
+    </Choose>
+   </On>
+  </reminder-task>
+ </State>
+</Component>
+<Component name="reminders-flat">
+ <Arg name="query" type="string" default=""/>
+ <Arg name="title" type="string" default=""/>
+ <Arg name="showHeader" type="boolean" default={true}/>
+ <Arg name="showCount" type="boolean" default={true}/>
+ <Arg name="monthsBack" type="number" default={6}/>
+ <Arg name="showAges" type="boolean" default={false}/>
+ <Arg name="colorAges" type="boolean" default={false}/>
+ <Arg name="sort" type="string" default="age"/>
+ <Arg name="limit" type="number" default={20}/>
+ <html:div class="reminders-container">
+  <Choose when={trim(args.query) == ""}>
+   {"No files found matching query."}
+   <Else>
+    <Read name="notes" from="obsidian/taskNotes" query={args.query}/>
+    <Read name="now" from="obsidian/clock" interval={3600000}/>
+    <Let name="recent" value={recentNotes(notes, now, args.monthsBack)}/>
+    <Let name="tasks" value={latestTasks(recent, now, args.sort)}/>
+    <Let name="shown" value={if(args.limit > 0, take(tasks, args.limit), tasks)}/>
+    <Choose when={length(recent) == 0}>
+     {"No files found matching query."}
+     <Else>
+      <reminders-header when={args.showHeader} title={args.title} count={if(args.showCount && length(tasks) > 0, length(shown), null)}/>
+      <Choose when={length(tasks) == 0}>
+       <html:div class="reminders-empty">No incomplete tasks found.</html:div>
+       <Else>
+        <html:div class="reminders-list">
+         <Each items={shown} as="task" key={task.key}>
+          <reminder-note-task task={task} showAges={args.showAges} colorAges={args.colorAges}/>
+         </Each>
+        </html:div>
+       </Else>
+      </Choose>
+     </Else>
+    </Choose>
+   </Else>
+  </Choose>
+ </html:div>
+</Component>

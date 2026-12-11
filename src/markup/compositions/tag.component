@@ -1,0 +1,9 @@
+<Component name="tag">
+ <Arg name="name" type="string" required={true}/>
+ <pill class="c-tag"><Host data-tag={args.name}/>{leaf(args.name)}</pill>
+</Component>
+<Component name="tags">
+ <Arg name="of" type="list" required={true}/>
+ <Arg name="hide" type="string" default=""/>
+ <Each items={withoutPrefixes(args.of, args.hide)} as="name" key={name}><tag name={name}/></Each>
+</Component>

@@ -1,0 +1,22 @@
+.c-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: var(--background-modifier-border);
+    color: var(--text-muted);
+    cursor: pointer;
+    box-shadow: none;
+}
+.c-icon-btn:hover {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+.c-icon-btn svg {
+    width: 13px;
+    height: 13px;
+}

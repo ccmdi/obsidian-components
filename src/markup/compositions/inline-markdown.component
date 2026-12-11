@@ -1,0 +1,21 @@
+<Component name="inline-markdown">
+ <Arg name="text" type="string" required={true}/>
+ <Arg name="source" type="string" default=""/>
+ <Each items={inlineTokens(args.text)} as="token" key={index}>
+  <html:strong when={token.kind == "strong"}><Each items={token.children} as="leaf" key={index}><inline-leaf token={leaf} source={args.source}/></Each></html:strong>
+  <html:em when={token.kind == "em"}><Each items={token.children} as="leaf" key={index}><inline-leaf token={leaf} source={args.source}/></Each></html:em>
+  <inline-leaf when={token.kind != "strong" && token.kind != "em"} token={token} source={args.source}/>
+ </Each>
+</Component>
+<Component name="inline-leaf">
+ <Arg name="token" type="record" required={true}/>
+ <Arg name="source" type="string" default=""/>
+ <Choose when={args.token.kind == "text"}>{args.token.text}</Choose>
+ <html:a class="internal-link" href={args.token.target} when={args.token.kind == "link"}>
+  <On event="click"><Invoke command="obsidian/openLink" target={args.token.target} source={args.source}/></On>
+  <On event="mousedown"/>
+  {args.token.label}
+ </html:a>
+ <html:a href={args.token.href} target="_blank" when={args.token.kind == "url"}><On event="mousedown"/>{args.token.label}</html:a>
+ <html:code when={args.token.kind == "code"}>{args.token.text}</html:code>
+</Component>

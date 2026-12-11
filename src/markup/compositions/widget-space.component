@@ -1,0 +1,56 @@
+<Component name="widget-space" description="A modular container for multiple components with drag &amp; drop">
+ <Arg name="columns" type="number" default={1}/>
+ <Arg name="layout" type="any" default={host.state ?? array()}/>
+ <Host css:position="relative"/>
+ <Read name="catalog" from="std/catalog"/>
+ <Let name="kept" value={typeOf(args.layout) == "record"}/>
+ <Let name="widgets" value={list(if(kept, args.layout.value, args.layout))}/>
+ <Let name="names" value={pluck(widgets, "component")}/>
+ <Let name="saved" value={pluck(widgets, "args")}/>
+ <Let name="choices" value={except(except(catalog, "description", array("")), "name", array("widget-space"))}/>
+ <obsidian:widget-grid columns={args.columns}>
+  <On event="add" when={kept}>
+   <Invoke command="obsidian/pick" title="Add Widget" items={choices}/>
+   <Then as="picked"/>
+   <Choose when={picked != null}>
+    <Invoke command="obsidian/editArgs" definition={picked} values={record()} submit="Add Widget"/>
+    <Then as="values"/>
+    <Choose when={values != null}>
+     <Invoke command="obsidian/uniqueId"/>
+     <Then as="id"/>
+     <Invoke command="std/commit" location={args.layout} operation="push" value={record("id", id, "component", picked.name, "args", values)}/>
+    </Choose>
+   </Choose>
+  </On>
+  <On event="edit" when={kept}>
+   <Choose when={includes(pluck(catalog, "name"), at(names, event.index))}>
+    <Invoke command="obsidian/editArgs" definition={at(where(catalog, "name", at(names, event.index)), 0)} values={at(saved, event.index) ?? record()} submit="Update Widget"/>
+    <Then as="values"/>
+    <Choose when={values != null}>
+     <Invoke command="std/commit" location={args.layout} operation="set" path={array(event.index, "args")} value={values}/>
+    </Choose>
+   </Choose>
+  </On>
+  <On event="remove" when={kept}>
+   <Invoke command="obsidian/confirm" message={"Remove " + at(names, event.index) + " widget?"}/>
+   <Then as="sure"/>
+   <Choose when={sure}>
+    <Invoke command="std/commit" location={args.layout} operation="set" value={removeAt(widgets, event.index)}/>
+   </Choose>
+  </On>
+  <On event="reorder" when={kept}>
+   <Invoke command="std/commit" location={args.layout} operation="set" value={arranged(widgets, event.order)}/>
+  </On>
+  <Each items={widgets} as="widget" key={widget.id}>
+   <Let name="definition" value={at(where(catalog, "name", widget.component), 0)}/>
+   <html:div class={if(host.place == "sidebar", "widget-item in-sidebar", "widget-item")} data-widget-id={widget.id}>
+    <html:div class="widget-content component" data-widget-id={widget.id} data-component-key={widget.component}>
+     <Choose when={definition != null}>
+      <Boundary><Call component={definition.id} args={widget.args ?? record()}/></Boundary>
+      <Else><html:div class="component-error" role="alert">{"No component named " + widget.component + " is installed"}</html:div></Else>
+     </Choose>
+    </html:div>
+   </html:div>
+  </Each>
+ </obsidian:widget-grid>
+</Component>

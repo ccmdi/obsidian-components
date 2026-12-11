@@ -1,0 +1,170 @@
+.c-panels-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(250px, calc((100% - 30px) / 3), 400px), 1fr));
+    grid-auto-flow: row;
+    gap: 15px;
+    padding: 15px;
+}
+.is-mobile .c-panels-container {
+    grid-template-columns: repeat(1, 1fr);
+}
+.c-panel-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--background-secondary);
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    min-height: 140px;
+    transition:
+        transform 0.2s ease-in-out,
+        box-shadow 0.2s ease-in-out;
+    will-change: transform;
+    cursor: pointer;
+}
+.c-panel-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+}
+.c-panel-card.has-cover {
+    color: white;
+}
+.c-panel-card.has-cover .c-panel-title a {
+    color: white;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.c-panel-card.has-cover .c-panel-description,
+.c-panel-card.has-cover .c-panel-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.c-panel-card.has-cover .c-panel-badges .c-panel-badge {
+    background-color: rgba(0, 0, 0, 0.4);
+    color: white;
+}
+.c-panel-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 12px;
+}
+.c-panel-main {
+    flex: 1;
+}
+.c-panel-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.c-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+}
+.markdown-rendered .c-panel-title {
+    font-size: 1.1em;
+    margin: 0;
+    margin-right: 5px;
+}
+.c-panel-title a {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+.c-panel-title a:hover {
+    text-decoration: underline;
+}
+.c-panel-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.c-panel-badges .c-panel-badge {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    background-color: var(--background-modifier-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+.markdown-rendered .c-panel-subtitle {
+    font-size: 0.9em;
+    color: var(--text-normal);
+    margin: 4px 0 6px 0;
+    padding-left: 8px;
+    border-left: 2px solid var(--interactive-accent);
+    font-weight: 500;
+}
+.markdown-rendered .c-panel-description {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    margin: 6px 0 8px 0;
+    line-height: 1.3;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.c-panel-progress {
+    margin-top: auto;
+    padding-top: 12px;
+}
+.c-panel-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+.c-panel-tags .c-tag {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: normal;
+    transition: filter 0.2s ease;
+}
+.c-panel-tags .c-tag:hover {
+    filter: brightness(1.1);
+}
+.c-panel-card-footer {
+    background: hsla(var(--theme-hue, 0), var(--theme-saturation, 0%), var(--theme-lightness, 50%), 0.1);
+    color: var(--text-muted);
+    font-size: 0.9em;
+    padding: 6px 12px;
+    border-top: 1px solid var(--background-modifier-border);
+    border-radius: 0 0 6px 6px;
+    margin: 0 -12px -12px;
+}
+.c-cards-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 40px 20px;
+    grid-column: 1 / -1;
+}
+
+.in-sidebar .c-panels-container,
+.widget-space .c-panels-container {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 10px;
+}
+.in-sidebar .c-panel-card,
+.widget-space .c-panel-card {
+    background-color: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    min-height: auto;
+    padding: 10px;
+}
+.in-sidebar .c-panel-card.has-cover,
+.widget-space .c-panel-card.has-cover {
+    border: none;
+}
+.in-sidebar .c-panel-card-footer,
+.widget-space .c-panel-card-footer {
+    margin: 0 -10px -10px;
+    padding: 5px 10px;
+    font-size: 0.85em;
+}

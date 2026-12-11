@@ -1,0 +1,4 @@
+recipes/dist/
+main.js
+node_modules/
+tests/e2e/out/

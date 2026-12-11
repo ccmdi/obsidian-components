@@ -1,0 +1,164 @@
+.reminders-container {
+    background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 12px;
+    padding: 16px;
+    font-family: var(--font-interface);
+}
+.reminders-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.reminders-title {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--text-normal);
+    margin: 0;
+}
+.reminders-count {
+    margin-left: auto;
+    transition: transform 0.15s ease;
+}
+.reminders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.reminder-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--background-primary);
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        all 0.2s ease,
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        max-height 0.3s ease;
+    border: 1px solid transparent;
+    max-height: 100px;
+    overflow: hidden;
+}
+.reminder-item:hover {
+    background: var(--background-modifier-hover);
+    border-color: var(--background-modifier-border);
+    transform: translateX(2px);
+}
+.reminder-item.completing {
+    opacity: 0.6;
+    pointer-events: none;
+}
+.reminder-item.completed {
+    opacity: 0;
+    transform: translateX(20px);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: -8px;
+}
+.reminder-item.completed .reminder-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+.reminder-item.done {
+    opacity: 0.5;
+}
+.reminder-item.done .reminder-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+.reminders-subtitle {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    padding: 0 4px 8px;
+}
+.reminder-checkbox {
+    margin-right: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.reminder-text {
+    flex: 1;
+    color: var(--text-normal);
+    font-size: 0.95em;
+    line-height: 1.4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+.reminder-text p {
+    margin: 0;
+}
+.reminder-age {
+    font-size: 0.8em;
+    margin-left: 8px;
+}
+.reminders-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 20px;
+}
+.reminders-tiered .rem-tier {
+    margin-bottom: 4px;
+}
+.reminders-tiered .rem-tier:last-child {
+    margin-bottom: 0;
+}
+.rem-tier-header,
+.rem-sub-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+.rem-tier-header:hover,
+.rem-sub-header:hover {
+    background: var(--background-modifier-hover);
+}
+.rem-tier-label {
+    font-weight: 600;
+    font-size: 0.95em;
+    color: var(--text-normal);
+}
+.rem-sub-label {
+    font-size: 0.9em;
+    color: var(--text-normal);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rem-tier-link:hover {
+    color: var(--text-accent);
+}
+.rem-count {
+    margin-left: auto;
+}
+.rem-tier.clear .rem-count {
+    opacity: 0.5;
+}
+.rem-tier-body {
+    padding: 2px 0 4px 10px;
+}
+.rem-sub {
+    margin: 2px 0;
+    border-left: 1px solid var(--background-modifier-border);
+    padding-left: 6px;
+}
+.rem-sub-body {
+    padding: 2px 0 4px 12px;
+}
+.reminders-tiered .reminder-item {
+    padding: 6px 10px;
+}
+.rem-clear {
+    text-align: left;
+    padding: 4px 8px;
+    font-size: 0.85em;
+}

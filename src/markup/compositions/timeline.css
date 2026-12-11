@@ -1,0 +1,135 @@
+.timeline-container {
+    padding: 0;
+    font-family: var(--font-interface);
+}
+.timeline-container .note-card {
+    background: var(--background-secondary);
+    border-radius: 8px;
+    padding: 12px 16px;
+    transition: box-shadow 0.2s ease;
+    border: 1px solid var(--background-modifier-border);
+    margin-bottom: 8px;
+}
+.timeline-container .note-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.timeline-container .note-date {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: var(--color-accent);
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.timeline-container .dropdown-button {
+    background: transparent;
+    border: none;
+    padding: 5px;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    box-shadow: none;
+}
+.timeline-container .dropdown-button svg {
+    width: 16px;
+    height: 16px;
+}
+.timeline-container .dropdown-button.open {
+    color: var(--text-accent);
+    background: var(--background-modifier-hover);
+}
+.timeline-container .dropdown-button:hover {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+}
+.timeline-container .dropdown-button:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: 2px;
+}
+.timeline-container .tasks-container {
+    margin-top: 12px;
+}
+.timeline-container .tl-task-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.timeline-container .task-item {
+    font-size: 0.9em;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+.timeline-container .task-item p {
+    margin: 0;
+    display: inline;
+}
+.timeline-container .tl-task-section {
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--text-normal);
+    margin-bottom: 4px;
+}
+.timeline-container .tl-elsewhere-note {
+    cursor: pointer;
+}
+.timeline-container .tl-elsewhere-note:hover {
+    color: var(--text-normal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.timeline-container .journal-content {
+    display: grid;
+    margin-top: 0;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    border-radius: 6px;
+    color: var(--text-normal);
+    font-size: 0.95em;
+    line-height: 1.5;
+    opacity: 0;
+    transition:
+        grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        margin-top 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.timeline-container .journal-content.visible {
+    margin-top: 10px;
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.timeline-container .journal-content-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+.timeline-container .journal-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    background: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.timeline-container .loading-message {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+}

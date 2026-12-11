@@ -1,0 +1,381 @@
+<Component name="frame">
+ <Arg name="header" type="view"/>
+ <Arg name="content" type="view"/>
+ <html:div class="gym-routine-container">
+  <Slot name="header"/>
+  <html:div class="gym-routine-main"><Slot name="content"/></html:div>
+ </html:div>
+</Component>
+<Component name="section">
+ <Arg name="title" type="string" required={true}/>
+ <Arg name="content" type="view"/>
+ <html:div class="gym-routine-view-section">
+  <html:h3 class="gym-section-title">{args.title}</html:h3>
+  <Slot name="content"/>
+ </html:div>
+</Component>
+<Component name="table">
+ <Arg name="head" type="view"/>
+ <Arg name="content" type="view"/>
+ <html:div class="gym-routine-table-container">
+  <html:table class="gym-routine-table">
+   <html:thead><html:tr><Slot name="head"/></html:tr></html:thead>
+   <html:tbody><Slot name="content"/></html:tbody>
+  </html:table>
+ </html:div>
+</Component>
+<Component name="otherwise">
+ <Arg name="value" type="any"/>
+ <Arg name="fallback" type="string" required={true}/>
+ {if(text(args.value) != null && args.value != 0 && args.value != false, args.value, args.fallback)}
+</Component>
+
+<Component name="workout-tracker">
+ <Read name="stored" from="obsidian/propertyLocation" path={host.path} property="exercises"/>
+ <Let name="exercises" value={list(stored.value)}/>
+ <html:p when={length(exercises) == 0}>No exercises found for today</html:p>
+ <frame when={length(exercises) > 0}>
+  <Each items={distinct(exercises, "routine")} as="routine" key={routine}>
+   <section title={routine}>
+    <table>
+     <template:head>
+      <html:th class="exercise-name">Exercise</html:th>
+      <html:th class="set-number">Set</html:th>
+      <html:th class="reps-cell">Reps</html:th>
+      <html:th class="weight-cell">Weight</html:th>
+      <html:th class="complete-cell">✓</html:th>
+     </template:head>
+     <Each items={exercises} as="exercise" index="e" key={e}>
+      <Choose when={text(exercise.routine) == routine}>
+       <Each items={exercise.sets} as="set" index="s" key={s}>
+        <Let name="marks" value={classes(if(set.completed, "completed"), if(s == 0, "exercise-start"))}/>
+        <html:tr class={if(marks != "", marks, null)}>
+         <html:td class="exercise-name" rowspan={length(exercise.sets)} when={s == 0}>{exercise.name}</html:td>
+         <html:td class="set-number">{set.setNumber}</html:td>
+         <html:td class="reps-cell">
+          <set-field value={set.actualReps} target={set.targetReps}>
+           <On event="change"><Invoke command="std/commit" location={stored} operation="set" path={array(e, "sets", s, "actualReps")} value={event.text}/></On>
+          </set-field>
+         </html:td>
+         <html:td class="weight-cell">
+          <set-field value={set.actualWeight} target={set.targetWeight}>
+           <On event="change"><Invoke command="std/commit" location={stored} operation="set" path={array(e, "sets", s, "actualWeight")} value={event.text}/></On>
+          </set-field>
+         </html:td>
+         <html:td class="complete-cell">
+          <html:div class="checkbox-wrap">
+           <html:input type="checkbox" checked={if(set.completed, true, false)}>
+            <On event="change"><Invoke command="std/commit" location={stored} operation="set" path={array(e, "sets", s, "completed")} value={event.checked}/></On>
+           </html:input>
+          </html:div>
+         </html:td>
+        </html:tr>
+       </Each>
+      </Choose>
+     </Each>
+    </table>
+   </section>
+  </Each>
+ </frame>
+</Component>
+<Component name="set-field">
+ <Arg name="value" type="any"/>
+ <Arg name="target" type="any"/>
+ <Arg name="change" type="action"/>
+ <html:input type="number" value={args.value} placeholder={text(args.target)} inputmode="numeric">
+  <On event="change"><Invoke action={args.change}/></On>
+ </html:input>
+</Component>
+
+<Component name="routine-menu">
+ <Read name="stored" from="obsidian/propertyLocation" path={host.path} property="routines"/>
+ <Let name="routines" value={list(stored.value)}/>
+ <State name="screen" initial="list">
+  <State name="chosen" initial={null}>
+   <State name="draft" initial={null}>
+    <frame>
+     <template:header>
+      <html:div class="gym-routine-header">
+       <html:div class="empty-column"/>
+       <html:h2>Gym Routines</html:h2>
+       <html:button class="add-routine-btn">
+        <On event="click">
+         <Invoke command="obsidian/uniqueId"/>
+         <Then as="id"/>
+         <Invoke command="std/commit" location={state.draft} operation="set" value={record("id", id, "name", "", "days", list(null), "exercises", list(null))}/>
+         <Invoke command="std/commit" location={state.chosen} operation="set" value={null}/>
+         <Invoke command="std/commit" location={state.screen} operation="set" value="form"/>
+        </On>+</html:button>
+      </html:div>
+     </template:header>
+     <Choose when={screen == "form"}>
+      <routine-form draft={state.draft} editing={chosen != null}>
+       <On event="back"><Invoke command="std/commit" location={state.screen} operation="set" value="list"/></On>
+       <On event="save">
+        <Choose when={trim(draft.name) == ""}>
+         <Invoke command="obsidian/notice" message="Please enter a routine name"/>
+         <Else>
+          <Invoke command="std/commit" location={stored} operation="set"
+           value={if(chosen != null, setIn(routines, setIn(draft, trim(draft.name), "name"), chosen), append(routines, setIn(draft, trim(draft.name), "name")))}/>
+          <Invoke command="std/commit" location={state.screen} operation="set" value="list"/>
+         </Else>
+        </Choose>
+       </On>
+       <On event="delete">
+        <Invoke command="std/commit" location={stored} operation="set" value={removeAt(routines, chosen)}/>
+        <Invoke command="std/commit" location={state.screen} operation="set" value="list"/>
+        <Invoke command="obsidian/notice" message="Routine deleted"/>
+       </On>
+      </routine-form>
+      <Else>
+       <Choose when={screen == "view"}>
+        <routine-view routine={at(routines, chosen)}>
+         <On event="back"><Invoke command="std/commit" location={state.screen} operation="set" value="list"/></On>
+         <On event="edit">
+          <Invoke command="std/commit" location={state.draft} operation="set" value={at(routines, chosen)}/>
+          <Invoke command="std/commit" location={state.screen} operation="set" value="form"/>
+         </On>
+        </routine-view>
+        <Else>
+         <html:div class="gym-routine-empty" when={length(routines) == 0}><html:p>No routines yet. Create your first workout routine!</html:p></html:div>
+         <html:div class="gym-routines-list" when={length(routines) > 0}>
+          <Each items={routines} as="routine" index="i" key={i}>
+           <routine-card routine={routine}>
+            <On event="open">
+             <Invoke command="std/commit" location={state.chosen} operation="set" value={i}/>
+             <Invoke command="std/commit" location={state.screen} operation="set" value="view"/>
+            </On>
+            <On event="edit">
+             <Invoke command="std/commit" location={state.draft} operation="set" value={routine}/>
+             <Invoke command="std/commit" location={state.chosen} operation="set" value={i}/>
+             <Invoke command="std/commit" location={state.screen} operation="set" value="form"/>
+            </On>
+           </routine-card>
+          </Each>
+         </html:div>
+        </Else>
+       </Choose>
+      </Else>
+     </Choose>
+    </frame>
+   </State>
+  </State>
+ </State>
+</Component>
+<Component name="routine-card">
+ <Arg name="routine" type="record" required={true}/>
+ <Arg name="open" type="action"/>
+ <Arg name="edit" type="action"/>
+ <html:div class="gym-routine-card">
+  <On event="click"><Invoke action={args.open}/></On>
+  <html:div class="gym-routine-card-header">
+   <html:h3>{args.routine.name}</html:h3>
+   <html:button class="edit-btn"><On event="click"><Invoke action={args.edit}/></On>Edit</html:button>
+  </html:div>
+  <html:div class="info"><html:strong>Days: </html:strong>{if(length(args.routine.days) > 0, join(args.routine.days, ", "), "No days selected")}</html:div>
+  <html:div class="info"><html:strong>Exercises: </html:strong>{length(args.routine.exercises) + " exercises"}</html:div>
+ </html:div>
+</Component>
+<Component name="routine-view">
+ <Arg name="routine" type="record" required={true}/>
+ <Arg name="back" type="action"/>
+ <Arg name="edit" type="action"/>
+ <html:div class="gym-routine-view">
+  <html:div class="gym-routine-view-header">
+   <html:div class="gym-routine-view-header-left">
+    <html:button class="back-btn"><On event="click"><Invoke action={args.back}/></On>←</html:button>
+    <html:h3>{args.routine.name}</html:h3>
+   </html:div>
+   <html:button class="edit-btn"><On event="click"><Invoke action={args.edit}/></On>Edit Routine</html:button>
+  </html:div>
+  <html:div class="gym-routine-view-content">
+   <html:div class="gym-routine-view-section">
+    <html:h4>Schedule</html:h4>
+    <html:div class="schedule-info"><html:strong>Days: </html:strong>{if(length(args.routine.days) > 0, join(args.routine.days, ", "), "No days scheduled")}</html:div>
+   </html:div>
+   <table when={length(args.routine.exercises) > 0}>
+    <template:head><html:th>Exercise</html:th><html:th>Sets</html:th><html:th>Reps</html:th><html:th>Weight</html:th></template:head>
+    <Each items={args.routine.exercises} as="exercise" key={index}>
+     <html:tr>
+      <html:td><otherwise value={exercise.name} fallback="Unnamed exercise"/></html:td>
+      <html:td><otherwise value={exercise.sets} fallback="-"/></html:td>
+      <html:td><otherwise value={exercise.reps} fallback="-"/></html:td>
+      <html:td><otherwise value={exercise.weight} fallback="-"/></html:td>
+     </html:tr>
+    </Each>
+   </table>
+   <html:div class="gym-routine-view-empty" when={length(args.routine.exercises) == 0}>No exercises in this routine yet.</html:div>
+  </html:div>
+ </html:div>
+</Component>
+<Component name="routine-form">
+ <Arg name="draft" type="record" required={true}/>
+ <Arg name="editing" type="boolean" default={false}/>
+ <Arg name="back" type="action"/>
+ <Arg name="save" type="action"/>
+ <Arg name="delete" type="action"/>
+ <Let name="routine" value={args.draft.value}/>
+ <html:div class="gym-routine-form">
+  <html:div class="gym-routine-form-header">
+   <html:button class="back-btn"><On event="click"><Invoke action={args.back}/></On>←</html:button>
+   <html:h3>{if(args.editing, "Edit Routine", "Create New Routine")}</html:h3>
+  </html:div>
+  <html:div class="gym-routine-form-content">
+   <html:div class="gym-routine-form-section">
+    <html:label>Routine Name</html:label>
+    <html:input type="text" value={routine.name} placeholder="Enter routine name...">
+     <On event="input"><Invoke command="std/commit" location={args.draft} operation="set" path={array("name")} value={event.text}/></On>
+    </html:input>
+   </html:div>
+   <html:div class="gym-routine-form-section">
+    <html:label>Days of the Week</html:label>
+    <html:div class="gym-routine-days">
+     <day-button letter="M" day="Mon" draft={args.draft}/>
+     <day-button letter="T" day="Tue" draft={args.draft}/>
+     <day-button letter="W" day="Wed" draft={args.draft}/>
+     <day-button letter="T" day="Thu" draft={args.draft}/>
+     <day-button letter="F" day="Fri" draft={args.draft}/>
+     <day-button letter="S" day="Sat" draft={args.draft}/>
+     <day-button letter="S" day="Sun" draft={args.draft}/>
+    </html:div>
+   </html:div>
+   <html:div class="gym-routine-form-section">
+    <html:div class="gym-routine-exercises-header">
+     <html:div/>
+     <html:label>Exercises</html:label>
+     <html:button class="add-exercise-btn">
+      <On event="click"><Invoke command="std/commit" location={args.draft} operation="set"
+       value={setIn(routine, append(routine.exercises, record("name", "", "sets", "", "reps", "", "weight", "")), "exercises")}/></On>+</html:button>
+    </html:div>
+    <html:div>
+     <html:div class="gym-routine-exercises-empty" when={length(routine.exercises) == 0}>No exercises added yet.</html:div>
+     <Each items={routine.exercises} as="exercise" index="i" key={i}>
+      <html:div class="gym-routine-exercise-row">
+       <exercise-field draft={args.draft} index={i} field="name" type="text" placeholder="Exercise name" value={exercise.name}/>
+       <exercise-field draft={args.draft} index={i} field="sets" type="number" placeholder="Sets" value={exercise.sets}/>
+       <exercise-field draft={args.draft} index={i} field="reps" type="number" placeholder="Reps" value={exercise.reps}/>
+       <exercise-field draft={args.draft} index={i} field="weight" type="text" placeholder="Weight" value={exercise.weight}/>
+       <html:button class="remove-btn">
+        <On event="click"><Invoke command="std/commit" location={args.draft} operation="set" value={setIn(routine, removeAt(routine.exercises, i), "exercises")}/></On>×</html:button>
+      </html:div>
+     </Each>
+    </html:div>
+   </html:div>
+   <html:div class="gym-routine-form-buttons">
+    <html:button class="save-btn"><On event="click"><Invoke action={args.save}/></On>{if(args.editing, "Update Routine", "Create Routine")}</html:button>
+    <html:button class="delete-btn" when={args.editing}><On event="click"><Invoke action={args.delete}/></On>Delete</html:button>
+   </html:div>
+  </html:div>
+ </html:div>
+</Component>
+<Component name="day-button">
+ <Arg name="letter" type="string" required={true}/>
+ <Arg name="day" type="string" required={true}/>
+ <Arg name="draft" type="record" required={true}/>
+ <Let name="days" value={args.draft.value.days}/>
+ <html:button class={if(includes(days, args.day), "selected", null)}>
+  <On event="click"><Invoke command="std/commit" location={args.draft} operation="set"
+   value={setIn(args.draft.value, if(includes(days, args.day), removeAt(days, indexOf(days, args.day)), append(days, args.day)), "days")}/></On>
+  {args.letter}
+ </html:button>
+</Component>
+<Component name="exercise-field">
+ <Arg name="draft" type="record" required={true}/>
+ <Arg name="index" type="number" required={true}/>
+ <Arg name="field" type="string" required={true}/>
+ <Arg name="type" type="string" required={true}/>
+ <Arg name="placeholder" type="string" required={true}/>
+ <Arg name="value" type="any"/>
+ <html:input type={args.type} value={args.value} placeholder={args.placeholder}>
+  <On event="change"><Invoke command="std/commit" location={args.draft} operation="set" path={array("exercises", args.index, args.field)} value={event.text}/></On>
+ </html:input>
+</Component>
+
+<Component name="stats">
+ <Arg name="query" type="string" required={true}/>
+ <Read name="rows" from="obsidian/rows" query={args.query}/>
+ <Read name="now" from="obsidian/clock" interval={60000}/>
+ <Let name="figures" value={summary(rows, now)}/>
+ <Let name="steadiest" value={at(figures.exercises, 0)}/>
+ <html:p when={figures.workouts == 0}>No workout data found</html:p>
+ <frame when={figures.workouts > 0}>
+  <template:header>
+   <html:div class="gym-routine-header"><html:div/><html:h2>Exercise Analytics</html:h2><html:div/></html:div>
+  </template:header>
+  <section title="Summary Stats">
+   <html:div class="gym-stats-grid">
+    <stat value={figures.workouts} label="Total Workouts"/>
+    <stat value={figures.completedSets} label="Total Sets Completed"/>
+    <stat value={length(figures.exercises)} label="Unique Exercises"/>
+    <stat value={round(figures.completedSets / figures.totalSets * 100) + "%"} label="Completion Rate"/>
+    <stat value={round(figures.recentWorkouts / 30 * 7 * 10) / 10 + "/week"} label="Weekly Frequency (30d)"/>
+    <stat value={if(text(steadiest.name) != null, steadiest.name, "None")} label="Most Consistent Exercise"/>
+   </html:div>
+  </section>
+  <section title="Past 30 Days Progress">
+   <table>
+    <template:head>
+     <html:th>Exercise</html:th><html:th>Sessions</html:th><html:th>Max Reps Δ</html:th><html:th>Avg Reps Δ</html:th>
+     <html:th>Max Weight Δ</html:th><html:th>Volume Trend</html:th><html:th>Last Session</html:th>
+    </template:head>
+    <Each items={figures.progress} as="exercise" key={index}>
+     <html:tr>
+      <html:td class="text-left">{exercise.name}</html:td>
+      <html:td>{exercise.sessions}</html:td>
+      <html:td><change value={exercise.maxRepsChange}/></html:td>
+      <html:td><change value={exercise.avgRepsChange} suffix=" reps"/></html:td>
+      <html:td><change value={exercise.weightChange} suffix="lbs" places={1}/></html:td>
+      <html:td>{exercise.volumeTrend}</html:td>
+      <html:td>{if(exercise.lastWorkout, obsidian:dateFormat(exercise.lastWorkout, "MMM D"), "Never")}</html:td>
+     </html:tr>
+    </Each>
+    <html:tr when={length(figures.progress) == 0}><html:td class="no-data-cell" colspan="7">No exercise data found for the past 30 days</html:td></html:tr>
+   </table>
+  </section>
+  <section title="Exercise Breakdown">
+   <table>
+    <template:head>
+     <html:th>Exercise</html:th><html:th>Sessions</html:th><html:th>Sets Complete</html:th><html:th>Completion %</html:th>
+     <html:th>Max Reps</html:th><html:th>Avg Reps</html:th><html:th>Max Weight</html:th><html:th>Last Done</html:th>
+    </template:head>
+    <Each items={figures.exercises} as="exercise" key={index}>
+     <html:tr>
+      <html:td class="text-left">{exercise.name}</html:td>
+      <html:td>{exercise.sessions}</html:td>
+      <html:td>{exercise.completedSets + "/" + exercise.totalSets}</html:td>
+      <html:td>{round(exercise.completedSets / exercise.totalSets * 100) + "%"}</html:td>
+      <html:td><otherwise value={exercise.maxReps} fallback="-"/></html:td>
+      <html:td><otherwise value={exercise.avgReps} fallback="-"/></html:td>
+      <html:td><otherwise value={exercise.maxWeight} fallback="-"/></html:td>
+      <html:td>{if(exercise.lastPerformed, obsidian:dateFormat(exercise.lastPerformed, "MMM D"), "Never")}</html:td>
+     </html:tr>
+    </Each>
+   </table>
+  </section>
+  <section title="Recent Activity">
+   <Each items={figures.latest} as="workout" key={index}>
+    <html:div class="gym-workout-card">
+     <html:div class="gym-workout-date">{obsidian:dateFormat(workout.date, "MMMM D, YYYY")}</html:div>
+     <html:div class="gym-workout-routine">{"Routine: " + (workout.routines ?? "Unknown")}</html:div>
+     <html:div class="gym-workout-sets">{workout.completedSets + "/" + workout.totalSets + " sets completed (" + round(workout.completedSets / workout.totalSets * 100) + "%)"}</html:div>
+    </html:div>
+   </Each>
+  </section>
+ </frame>
+</Component>
+<Component name="stat">
+ <Arg name="value" type="any"/>
+ <Arg name="label" type="string" required={true}/>
+ <html:div class="gym-stat-card">
+  <html:div class="gym-stat-value">{args.value}</html:div>
+  <html:div class="gym-stat-label">{args.label}</html:div>
+ </html:div>
+</Component>
+<Component name="change">
+ <Arg name="value" type="any"/>
+ <Arg name="suffix" type="string" default=""/>
+ <Arg name="places" type="number" default={0}/>
+ <html:span class={if(args.value > 0, "gym-change-positive", if(args.value < 0, "gym-change-negative", "gym-change-neutral"))}>
+  <Choose when={args.value == 0}>&#8212;<Else>{if(args.value > 0, "+", "") + fixed(args.value, args.places) + args.suffix}</Else></Choose>
+ </html:span>
+</Component>

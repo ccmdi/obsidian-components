@@ -1,0 +1,36 @@
+<Component name="tile-cards">
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="content" type="view" let:row="record" let:index="number"/>
+ <html:div class="shelf-row" when={length(args.items) > 0}>
+  <Each items={args.items} as="row" key={index}><Slot name="content" row={row} index={index}/></Each>
+ </html:div>
+</Component>
+<Component name="tile-card">
+ <Arg name="path" type="string" default=""/>
+ <Arg name="title" type="string"/>
+ <Arg name="cover" type="string"/>
+ <Arg name="hover" type="string"/>
+ <Arg name="meter" type="number"/>
+ <Arg name="badges" type="view"/>
+ <Arg name="actions" type="view"/>
+ <Let name="title" value={args.title ?? basename(args.path)}/>
+ <Let name="hover" value={args.hover ?? title}/>
+ <State name="loaded" initial={null}>
+  <State name="failed" initial={null}>
+   <Let name="shown" value={args.cover != null && loaded == args.cover}/>
+   <html:div class={classes("shelf-card", "shelf-card-text", if(shown, "has-cover"))} aria-label={if(hover != "", hover, null)} data-tooltip-position={if(hover != "", "top", null)}>
+    <On event="click" when={args.path != ""}><Invoke command="obsidian/open" path={args.path} newTab={event.ctrlKey || event.metaKey}/></On>
+    <On event="auxclick" when={args.path != ""}><Choose when={event.button == 1}><Invoke command="obsidian/open" path={args.path} newTab={true}/></Choose></On>
+    <html:span class="shelf-card-title">{title}</html:span>
+    <html:img class={classes("shelf-card-cover", if(shown, "is-loaded"))} alt="" width="96" height="144" decoding="async" src={args.cover} when={args.cover != null && failed != args.cover}>
+     <On event="load"><Invoke command="std/commit" location={state.loaded} operation="set" value={args.cover}/></On>
+     <On event="error"><Invoke command="std/commit" location={state.failed} operation="set" value={args.cover}/></On>
+    </html:img>
+    <Slot name="badges"/>
+    <html:div class="shelf-card-shade" when={args.meter != null}/>
+    <meter percent={args.meter} class="shelf-card-meter"/>
+    <html:div class="shelf-card-actions" empty="omit" when={args.path != ""}><Slot name="actions"/></html:div>
+   </html:div>
+  </State>
+ </State>
+</Component>

@@ -1,0 +1,65 @@
+<Component name="media" description="Display media files from a folder or specific file">
+ <Arg name="folder" type="string" required={true}/>
+ <Arg name="centered" type="boolean" default={false}/>
+ <Arg name="writeFM" type="boolean" default={true}/>
+ <Arg name="interactive" type="boolean" default={false}/>
+ <Read name="target" from="obsidian/entry" path={args.folder}/>
+ <Let name="kinds" value="(jpg|jpeg|png|gif|webp|mp4|mov|webm)$"/>
+ <Choose when={target.kind == "file" && matches(target.extension, kinds)}>
+  <media-view path={target.path} centered={args.centered}/>
+  <Else>
+   <Choose when={target.kind != "folder"}>
+    {"Folder or file not found: " + args.folder}
+    <Else>
+     <Let name="files" value={matching(target.files, "extension", kinds)}/>
+     <Choose when={length(files) == 0}>
+      {"No media found in " + args.folder}
+      <Else>
+       <Let name="chosen" value={"[[" + pick(distinct(files, "path"), host.path) + "]]"}/>
+       <Choose when={args.writeFM}>
+        <Read name="stored" from="obsidian/propertyLocation" path={host.path} property="mediaPath"/>
+        <State name="choice" in={stored} initial={if(args.interactive, null, chosen)}>
+         <media-pick files={files} pick={choice} bind={state.choice} interactive={args.interactive} centered={args.centered}/>
+        </State>
+        <Else>
+         <State name="choice" initial={chosen}>
+          <media-pick files={files} pick={choice} bind={state.choice} interactive={args.interactive} centered={args.centered}/>
+         </State>
+        </Else>
+       </Choose>
+      </Else>
+     </Choose>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>
+<Preset name="random-media" of="media"/>
+<Component name="media-pick">
+ <Arg name="files" type="list" required={true}/>
+ <Arg name="pick" type="any"/>
+ <Arg name="bind" type="record" required={true}/>
+ <Arg name="interactive" type="boolean" default={false}/>
+ <Arg name="centered" type="boolean" default={false}/>
+ <Let name="paths" value={distinct(args.files, "path")}/>
+ <Let name="named" value={obsidian:filePath(args.pick, host.path)}/>
+ <Let name="path" value={if(includes(paths, named), named, pick(paths, host.path))}/>
+ <html:select class="media-selector" when={args.interactive}>
+  <On event="change"><Invoke command="std/commit" location={args.bind} operation="set" value={"[[" + at(paths, event.value) + "]]"}/></On>
+  <Each items={args.files} as="file" key={file.path}><html:option value={index} selected={file.path == path}>{file.basename}</html:option></Each>
+ </html:select>
+ <media-view path={path} centered={args.centered}/>
+</Component>
+<Component name="media-view">
+ <Arg name="path" type="string" required={true}/>
+ <Arg name="centered" type="boolean" default={false}/>
+ <Choose when={args.centered}><Host class="media-centered"/></Choose>
+ <html:div class={classes("media-container", if(args.centered, "media-centered"))}>
+  <Choose when={matches(args.path, "(mp4|mov|webm)$")}>
+   <Read name="size" from="obsidian/mediaSize" path={args.path}/>
+   <html:video src={obsidian:image(args.path, "")} autoplay={true} loop={true} muted={true}
+    width={size.width} height={size.height} css:contain={if(size, "size", null)} css:contain-intrinsic-size={if(size, px(size.width) + " " + px(size.height), null)} css:height={if(size, "auto", null)}/>
+   <Else><image source={args.path} referrerpolicy="no-referrer"/></Else>
+  </Choose>
+ </html:div>
+</Component>

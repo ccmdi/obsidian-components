@@ -1,0 +1,18 @@
+<Component name="collapsible">
+ <Arg name="class" type="string" default=""/>
+ <Arg name="headerClass" type="string" default=""/>
+ <Arg name="bodyClass" type="string" default=""/>
+ <Arg name="collapsed" type="boolean" default={false}/>
+ <Arg name="expandable" type="boolean" default={true}/>
+ <Arg name="toggle" type="action"/>
+ <Arg name="header" type="view"/>
+ <Arg name="content" type="view"/>
+ <html:div class={classes("c-collapsible", args.class, if(!args.expandable, "is-empty"), if(args.collapsed || !args.expandable, "collapsed"))}>
+  <html:div class={classes("c-collapsible-header", args.headerClass)}>
+   <On event="click" when={args.expandable}><Invoke action={args.toggle}/></On>
+   <html:span class="c-toggle"><obsidian:icon name="chevron-down"/></html:span>
+   <Slot name="header"/>
+  </html:div>
+  <html:div class={classes("c-collapsible-body", args.bodyClass)}><Slot name="content"/></html:div>
+ </html:div>
+</Component>

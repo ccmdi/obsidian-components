@@ -1,0 +1,10 @@
+<Component name="icon-button">
+ <Arg name="icon" type="string" required={true}/>
+ <Arg name="label" type="string"/>
+ <Arg name="click" type="action"/>
+ <html:button class="c-icon-btn" aria-label={args.label} type="button">
+  <On event="click"><Invoke action={args.click}/></On>
+  <On event="auxclick"/>
+  <obsidian:icon name={args.icon}/>
+ </html:button>
+</Component>
