@@ -283,11 +283,11 @@ api.cleanup(() => api.record('cleanup ' + api.run)); if (api.run === 1) api.refr
         await settle();
         assert.equal(
             thrown.el.innerHTML,
-            '<b>drawn</b><div class="ojs-error"><strong>ojs error: </strong>no such thing</div>',
+            '<b>drawn</b><div class="script-error"><strong>script error: </strong>no such thing</div>',
         );
         assert.match(
             unparsed.el.innerHTML,
-            /^<div class="ojs-error"><strong>ojs error: <\/strong>Unexpected token '}'<\/div>$/,
+            /^<div class="script-error"><strong>script error: <\/strong>Unexpected token '}'<\/div>$/,
         );
         s.dispose();
     });

@@ -12,8 +12,8 @@
   {error}
   <Else>
    <Read name="target" from="obsidian/propertyLocation" path={host.path} property={args.property}/>
-   <html:div class="property-adder-container">
-    <html:button class="property-adder-btn" type="button" tabindex="0">
+   <html:div class="property-button-container">
+    <html:button class="property-button" type="button" tabindex="0">
      <On event="mousedown"><Invoke command="std/commit" location={target} operation={args.action} value={args.value} step={args.increment}/></On>
      {args.buttonText}
     </html:button>

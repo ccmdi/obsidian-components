@@ -1014,7 +1014,7 @@ async function main() {
         const [container] = view(f, 'property-button', args);
         assert.equal(
             html([container]),
-            '<div class="property-adder-container"><button class="property-adder-btn" type="button" tabindex="0">Log sip</button></div>',
+            '<div class="property-button-container"><button class="property-button" type="button" tabindex="0">Log sip</button></div>',
         );
         await f.evaluator.action(container.children[0].actions.mousedown, {}, f.pass);
         assert.deepEqual(f.locations.get('Host.md#sips')!.value, ['2031-02-01', '2031-02-03']);
@@ -1038,7 +1038,7 @@ async function main() {
         );
         assert.equal(
             html(view(f, 'property-button', { property: 'flag', action: 'toggle' })),
-            '<div class="property-adder-container"><button class="property-adder-btn" type="button" tabindex="0">Add property</button></div>',
+            '<div class="property-button-container"><button class="property-button" type="button" tabindex="0">Add property</button></div>',
         );
         assert.throws(() => view(f, 'property-button'), /Missing argument property/);
         f.dispose();

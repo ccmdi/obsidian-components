@@ -85,8 +85,8 @@ class Runs {
 function failure(doc: Document, message: string): HTMLElement {
     const box = doc.createElement('div'),
         label = doc.createElement('strong');
-    box.setAttribute('class', 'ojs-error');
-    label.append(doc.createTextNode('ojs error: '));
+    box.setAttribute('class', 'script-error');
+    label.append(doc.createTextNode('script error: '));
     box.append(label, doc.createTextNode(message));
     return box;
 }

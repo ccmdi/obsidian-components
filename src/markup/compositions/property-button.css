@@ -1,8 +1,8 @@
-.property-adder-container {
+.property-button-container {
     text-align: center;
 }
 
-.property-adder-container .property-adder-btn {
+.property-button-container .property-button {
     --nav-bg-opacity: 0.5;
     --underline-height: 2px;
 
@@ -17,12 +17,12 @@
     transition: color 0.3s ease;
 }
 
-.property-adder-container .property-adder-btn:hover {
+.property-button-container .property-button:hover {
     cursor: pointer;
     color: hsl(var(--color-accent-hsl));
 }
 
-.property-adder-container .property-adder-btn::before {
+.property-button-container .property-button::before {
     content: '';
     position: absolute;
     width: 0;
@@ -34,6 +34,6 @@
     transition: width 0.3s ease;
 }
 
-.property-adder-container .property-adder-btn:hover::before {
+.property-button-container .property-button:hover::before {
     width: 100%;
 }
