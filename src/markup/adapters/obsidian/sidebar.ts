@@ -114,9 +114,9 @@ export async function chooseSidebar(app: App, composed: ComposedHost): Promise<v
     const call = await chooseCall(
         app,
         composed.libraries.modals,
-        'Open Component in Sidebar',
+        'Open component in sidebar',
         catalogOf(composed.runtime.registry),
-        'Open in Sidebar',
+        'Open in sidebar',
     );
     if (call) await openSidebar(app, { source: call, state: null });
 }

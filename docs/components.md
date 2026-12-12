@@ -23,7 +23,7 @@ Every function is called in braces. There are no list or record literals: write 
 
 ## In the sidebar
 
-**Open component in sidebar** (command palette) picks a component, asks for its arguments and opens it in the right sidebar, where it follows the note you're looking at. The ribbon's **Open Widget Space** opens a `widget-space`: double-click to add a widget, drag to reorder, middle-click to edit one and right-click to remove it.
+**Open component in sidebar** (command palette) picks a component, asks for its arguments and opens it in the right sidebar, where it follows the note you're looking at. The ribbon's **Open widget space** opens a `widget-space`: double-click to add a widget, drag to reorder, middle-click to edit one and right-click to remove it.
 
 ## Your own components
 
@@ -48,7 +48,7 @@ A `Component` is written in full. `Arg` declares its arguments, read as `args.x`
 
 Then any note can use `<book-progress/>`. A `.css` file in the same folder is loaded with them.
 
-A `Component` can also have a `title` and an `icon` (a [Lucide](https://lucide.dev) name), which the pickers and its sidebar tab show instead of its name and a puzzle piece. A `Preset` shows the icon and description of the component it presets. `part={true}` marks a component that's only a piece of other components, so the pickers leave it out.
+A `Component` can also have a `title` and an `icon` (a [Lucide](https://lucide.dev) name), which the pickers and its sidebar tab show. Without them they show its name written as a sentence (`daily-nav` reads "Daily nav") and a puzzle piece. A `Preset` shows the icon and description of the component it presets. `part={true}` marks a component that's only a piece of other components, so the pickers leave it out.
 
 The building blocks:
 

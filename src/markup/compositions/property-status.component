@@ -1,4 +1,4 @@
-<Component name="property-status" title="Property Status" icon="bar-chart-2" description="Display status/statistics of a frontmatter property (count, dates, sums)">
+<Component name="property-status" title="Property status" icon="bar-chart-2" description="Display status/statistics of a frontmatter property (count, dates, sums)">
  <Arg name="property" description="The property name to display" type="string" required={true}/>
  <Arg name="mode" description="Display mode: count, latest, oldest, both, sum, average, value" type="string" default="both"/>
  <Arg name="dateFormat" description="Date format (moment.js format string)" type="string" default="MMM D, YYYY"/>

@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
-import { CatalogArg, CatalogEntry, writable } from '../../view/catalog';
+import { CatalogArg, CatalogEntry, sentence, writable } from '../../view/catalog';
 import { Command } from '../../view/registry';
 import { callSource } from '../../authoring/patch';
 import { suggestFor } from './suggest';
@@ -209,23 +209,6 @@ export function promptValue(
     });
 }
 
-/** A word in camel case as the start of a sentence, acronyms kept: `showHTMLTitle` reads "Show HTML title". */
-function sentence(name: string): string {
-    const words = name
-        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-        .split(' ');
-    return words
-        .map((word, i) =>
-            word === word.toUpperCase() && word.length > 1
-                ? word
-                : i === 0
-                  ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-                  : word.toLowerCase(),
-        )
-        .join(' ');
-}
-
 /**
  * The arguments form: a text field per argument, its default as the placeholder, its description under its name and a mark on a required one, submitted
  * with Enter or its button.
@@ -288,7 +271,7 @@ export class ConfirmationModal extends Modal {
     }
     onOpen(): void {
         this.contentEl.addClass('confirmation-modal');
-        this.contentEl.createEl('h2', { text: 'Confirm Action' });
+        this.contentEl.createEl('h2', { text: 'Confirm action' });
         this.contentEl.createEl('p', { text: this.message });
         const confirm = this.contentEl
             .createDiv({ cls: 'modal-button-container' })

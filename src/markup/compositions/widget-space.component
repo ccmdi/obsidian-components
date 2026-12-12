@@ -1,4 +1,4 @@
-<Component name="widget-space" title="Widget Space" icon="layout-grid" description="A modular container for multiple components with drag &amp; drop">
+<Component name="widget-space" title="Widget space" icon="layout-grid" description="A modular container for multiple components with drag &amp; drop">
  <Arg name="columns" description="Number of columns" type="number" default={1}/>
  <Arg name="layout" type="any" default={host.state ?? array()}/>
  <Host css:position="relative"/>
@@ -10,10 +10,10 @@
  <Let name="choices" value={except(where(catalog, "placeable", true), "name", array("widget-space"))}/>
  <obsidian:widget-grid columns={args.columns}>
   <On event="add" when={kept}>
-   <Invoke command="obsidian/pick" title="Add Widget" items={choices}/>
+   <Invoke command="obsidian/pick" title="Add widget" items={choices}/>
    <Then as="picked"/>
    <Choose when={picked != null}>
-    <Invoke command="obsidian/editArgs" definition={picked} values={record()} submit="Add Widget"/>
+    <Invoke command="obsidian/editArgs" definition={picked} values={record()} submit="Add widget"/>
     <Then as="values"/>
     <Choose when={values != null}>
      <Invoke command="obsidian/uniqueId"/>
@@ -24,7 +24,7 @@
   </On>
   <On event="edit" when={kept}>
    <Choose when={includes(pluck(catalog, "name"), at(names, event.index))}>
-    <Invoke command="obsidian/editArgs" definition={at(where(catalog, "name", at(names, event.index)), 0)} values={at(saved, event.index) ?? record()} submit="Update Widget"/>
+    <Invoke command="obsidian/editArgs" definition={at(where(catalog, "name", at(names, event.index)), 0)} values={at(saved, event.index) ?? record()} submit="Update widget"/>
     <Then as="values"/>
     <Choose when={values != null}>
      <Invoke command="std/commit" location={args.layout} operation="set" path={array(event.index, "args")} value={values}/>

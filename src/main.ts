@@ -67,9 +67,9 @@ export default class ComponentsPlugin extends Plugin {
                 chooseCall(
                     this.app,
                     composed.libraries.modals,
-                    'Place Component',
+                    'Place component',
                     catalogOf(composed.runtime.registry),
-                    'Insert Code Block',
+                    'Insert code block',
                 )
                     .then(call => {
                         if (call) editor.replaceSelection(fenced(call));
@@ -84,7 +84,7 @@ export default class ComponentsPlugin extends Plugin {
             callback: () => void reportCheck(this.app, composed),
         });
 
-        this.addRibbonIcon('layout-grid', 'Open Widget Space', () => revealWidgetSpace(this.app));
+        this.addRibbonIcon('layout-grid', 'Open widget space', () => revealWidgetSpace(this.app));
 
         await this.loadPackages();
         for (const event of ['create', 'modify', 'delete'] as const) {

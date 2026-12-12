@@ -17,10 +17,26 @@ export interface CatalogArg {
 /** Whether a form asks a person for an argument as text: one of a plain type, or an `any` one a call must give, which takes the text as it is. */
 export const writable = (arg: CatalogArg) =>
     ['string', 'number', 'boolean'].includes(arg.type) || (arg.type === 'any' && arg.required);
+/** An identifier as the start of a sentence, acronyms kept: `showHTMLTitle` reads "Show HTML title", `discord:daily-nav` "Discord daily nav". */
+export function sentence(name: string): string {
+    return name
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .split(/[\s:_-]+/)
+        .filter(Boolean)
+        .map((word, i) =>
+            word === word.toUpperCase() && word.length > 1
+                ? word
+                : i === 0
+                  ? word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                  : word.toLowerCase(),
+        )
+        .join(' ');
+}
 /**
- * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name), its
- * icon, description and arguments through its presets, and whether a person can place it on its own from a picker: it is not a part, and a form can
- * fill every argument it requires.
+ * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name as a
+ * sentence), its icon, description and arguments through its presets, and whether a person can place it on its own from a picker: it is not a part,
+ * and a form can fill every argument it requires.
  */
 export interface CatalogEntry {
     id: string;
@@ -85,7 +101,7 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
     return {
         id: definition.id,
         name,
-        title: definition.title ?? name,
+        title: definition.title ?? sentence(name),
         icon: chain.find(def => def.icon)?.icon ?? null,
         description: chain.find(def => def.description)?.description ?? null,
         args,

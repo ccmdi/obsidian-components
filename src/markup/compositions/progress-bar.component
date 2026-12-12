@@ -1,4 +1,4 @@
-<Component name="progress-bar" title="Progress Bar" icon="bar-chart-2" description="Display a progress bar with percentage.">
+<Component name="progress-bar" title="Progress bar" icon="bar-chart-2" description="Display a progress bar with percentage.">
  <Arg name="progress" description="Progress value (0-100)" type="number" default={0}/>
  <Arg name="height" description="Height of the progress bar in pixels" type="number" default={30}/>
  <Arg name="backgroundColor" description="Background color of the progress bar" type="string" default="#363636"/>

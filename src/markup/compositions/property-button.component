@@ -1,4 +1,4 @@
-<Component name="property-button" title="Property Button" icon="plus-circle" description="Add or modify frontmatter properties">
+<Component name="property-button" title="Property button" icon="plus-circle" description="Add or modify frontmatter properties">
  <Arg name="property" description="The property name to modify" type="string" required={true}/>
  <Arg name="action" description="Action type: push, pushUnique, increment, set, toggle" type="string" default="push"/>
  <Arg name="value" description="Value to add or set (required for push, pushUnique, set). Supports: __TODAY__, __YESTERDAY__, __TOMORROW__, __NOW__, __TIME__, __TIMESTAMP__" type="string" default=""/>

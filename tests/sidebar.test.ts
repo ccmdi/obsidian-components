@@ -8,7 +8,7 @@ import { Resource, ResourceStore } from '../src/markup/kernel/resources';
 import { Registry } from '../src/markup/view/registry';
 import { NodeDriver } from '../src/markup/view/model';
 import { Reconciler } from '../src/markup/view/reconcile';
-import { catalog, CatalogEntry } from '../src/markup/view/catalog';
+import { catalog, CatalogEntry, sentence } from '../src/markup/view/catalog';
 import { installPackage } from '../src/markup/package';
 import { values } from '../src/markup/standard/values';
 import { ComposedHost, fenced } from '../src/markup/adapters/obsidian/composed-host';
@@ -314,7 +314,7 @@ async function main() {
         }
     });
 
-    await test("a sidebar's tab shows the title and icon of the component its source calls, else the call's name and a puzzle", async () => {
+    await test("a sidebar's tab shows the title and icon of the component its source calls, else the call's name as a sentence and a puzzle", async () => {
         const h = await hosting();
         try {
             const tab = async (source: string) => {
@@ -324,9 +324,9 @@ async function main() {
             assert.deepEqual(
                 [await tab('<widget-space/>'), await tab('<std:progress-bar/>'), await tab('<sprout/>'), await tab('<html:b/>')],
                 [
-                    ['Widget Space', 'layout-grid'],
-                    ['Progress Bar', 'bar-chart-2'],
-                    ['sprout', 'puzzle'],
+                    ['Widget space', 'layout-grid'],
+                    ['Progress bar', 'bar-chart-2'],
+                    ['Sprout', 'puzzle'],
                     ['Component', 'puzzle'],
                 ],
             );
@@ -600,7 +600,7 @@ async function main() {
         assert.deepEqual(
             [fern.title, fern.icon, fern.description, fern.args.slice(0, 2)],
             [
-                'fern',
+                'Fern',
                 'sprout',
                 'A plant',
                 [
@@ -613,6 +613,10 @@ async function main() {
         assert.deepEqual(
             [clock.title, clock.icon, clock.description],
             ['Clock', 'clock', 'A digital, analog, binary or matrix clock'],
+        );
+        assert.deepEqual(
+            ['daily-nav', 'leetcode-log-attempt', 'discord:status', 'showHTMLTitle'].map(sentence),
+            ['Daily nav', 'Leetcode log attempt', 'Discord status', 'Show HTML title'],
         );
         assert.deepEqual(
             entries().map(entry => entry.title),
@@ -771,7 +775,7 @@ async function main() {
             const edited = plant.edit();
             assert.deepEqual(
                 [plant.title, h.dialogs.last().args[0], h.dialogs.last().args[2].initialArgs],
-                ['plant', 'plant', { name: 'Fern', height: '{fm.height + 1}', tall: 'false' }],
+                ['Plant', 'Plant', { name: 'Fern', height: '{fm.height + 1}', tall: 'false' }],
             );
             h.dialogs.last().answer({ name: 'Oak {x}', height: '{fm.height + 1}', tall: '' });
             assert.equal(
@@ -790,7 +794,7 @@ async function main() {
                 ['<plant/><sprout/>', '<html:p/>', '<sprout/>', '<plant', '<Import name="p" from="vault/plant"/>\n<p/>'].map(
                     source => edit(source)?.title,
                 ),
-                [undefined, undefined, undefined, undefined, 'plant'],
+                [undefined, undefined, undefined, undefined, 'Plant'],
             );
             const note = 'intro\n```component\n<plant/>\n```\noutro';
             assert.equal(
@@ -884,7 +888,7 @@ async function main() {
                 ],
                 [
                     'pick',
-                    'Add Widget',
+                    'Add widget',
                     [
                         'calendar',
                         'cards',
@@ -910,7 +914,7 @@ async function main() {
             );
             h.dialogs.last().answer(h.dialogs.last().args[1].find((choice: CatalogEntry) => choice.name === 'plant'));
             await settle();
-            assert.deepEqual([h.dialogs.last().kind, h.dialogs.last().args[2].submitText], ['form', 'Add Widget']);
+            assert.deepEqual([h.dialogs.last().kind, h.dialogs.last().args[2].submitText], ['form', 'Add widget']);
             h.dialogs.last().answer({ name: 'Oak', height: '9' });
             await settle();
             assert.deepEqual(view.getState().state, [
@@ -930,7 +934,7 @@ async function main() {
             await settle();
             assert.deepEqual(
                 [prevented, h.dialogs.last().args[2].initialArgs, h.dialogs.last().args[2].submitText],
-                [['mousedown'], { name: 'Oak', height: '9' }, 'Update Widget'],
+                [['mousedown'], { name: 'Oak', height: '9' }, 'Update widget'],
             );
             h.dialogs.last().answer({ name: 'Oak', height: '9', tall: 'true' });
             await settle();

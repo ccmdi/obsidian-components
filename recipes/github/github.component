@@ -1,4 +1,4 @@
-<Component name="stats" description="Display your GitHub contribution streak">
+<Component name="stats" title="GitHub stats" description="Display your GitHub contribution streak">
  <Arg name="GITHUB_TOKEN" type="string" required={true}/>
  <Host css:position="relative"/>
  <Boundary>
@@ -35,7 +35,7 @@
  </Boundary>
 </Component>
 
-<Component name="notifications" description="Display your GitHub notification inbox">
+<Component name="notifications" title="GitHub notifications" description="Display your GitHub notification inbox">
  <Arg name="GITHUB_TOKEN" type="string" required={true}/>
  <Arg name="showRead" type="boolean" default={true}/>
  <Arg name="showRefreshButton" type="boolean" default={false}/>

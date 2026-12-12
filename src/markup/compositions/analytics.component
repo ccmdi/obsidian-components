@@ -1,4 +1,4 @@
-<Component name="analytics" title="Vault Analytics" icon="bar-chart-2" description="Display comprehensive vault analytics and insights">
+<Component name="analytics" title="Vault analytics" icon="bar-chart-2" description="Display comprehensive vault analytics and insights">
  <Arg name="searchFolder" description="Folder to analyze (leave empty for entire vault)" type="string" default=""/>
  <Arg name="colors" description="Color scheme: &quot;colorful&quot;, &quot;accent&quot; (all accent color), or &quot;false&quot; (no colors)" type="string" default="colorful"/>
  <Arg name="showTitle" description="Show the &quot;Vault Analytics&quot; title" type="boolean" default={true}/>

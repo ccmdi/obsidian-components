@@ -1,4 +1,4 @@
-<Component name="tile-cards" title="Tile Cards" icon="layout-grid">
+<Component name="tile-cards" title="Tile cards" icon="layout-grid">
  <Arg name="items" type="list" required={true}/>
  <Arg name="empty" type="string"/>
  <Arg name="content" type="view" let:row="record" let:index="number"/>
