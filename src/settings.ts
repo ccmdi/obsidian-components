@@ -7,13 +7,19 @@ export interface ComponentsSettings {
     trustScripts: boolean;
 }
 
+interface EarlierSettings {
+    enableJsExecution?: boolean;
+    componentStates?: { ojs?: boolean };
+}
+
 const DEFAULT_SETTINGS: ComponentsSettings = { defaultContainerMargin: 6, componentsFolder: '', trustScripts: false };
 
 /** The settings a saved record holds, each one it lacks at its default; anything else it holds is left behind. */
-export const loadedSettings = (saved: Partial<ComponentsSettings> | null): ComponentsSettings => ({
+export const loadedSettings = (saved: (Partial<ComponentsSettings> & EarlierSettings) | null): ComponentsSettings => ({
     defaultContainerMargin: saved?.defaultContainerMargin ?? DEFAULT_SETTINGS.defaultContainerMargin,
     componentsFolder: saved?.componentsFolder ?? DEFAULT_SETTINGS.componentsFolder,
-    trustScripts: saved?.trustScripts ?? DEFAULT_SETTINGS.trustScripts,
+    trustScripts:
+        saved?.trustScripts ?? saved?.componentStates?.ojs ?? saved?.enableJsExecution ?? DEFAULT_SETTINGS.trustScripts,
 });
 
 export class ComponentsSettingTab extends PluginSettingTab {

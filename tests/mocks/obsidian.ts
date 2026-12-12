@@ -15,6 +15,7 @@ export class App {}
 export class FileSystemAdapter {}
 export class Modal {}
 export class Setting {}
+export class PluginSettingTab {}
 export class AbstractInputSuggest<T> {}
 export class Notice {
     static shown: string[] = [];
