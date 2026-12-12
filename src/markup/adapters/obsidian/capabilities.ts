@@ -103,10 +103,10 @@ export function obsidianPackage(app: App, property: Resource<NoteProperty, unkno
                 return useNavigation(app, path, newTab === true);
             },
             /** Opens a link's target as Obsidian resolves link text from the note it is written in. */
-            openLink: ({ target, source }) => {
+            openLink: ({ target, source, newTab }) => {
                 if (typeof target !== 'string' || !target || typeof source !== 'string')
                     throw new Error('openLink requires a link target and the path it is written in');
-                return app.workspace.openLinkText(target, source, false);
+                return app.workspace.openLinkText(target, source, newTab === true);
             },
             openBookmark: openBookmark(app),
             /** The text entered in a one-field modal opened with a title and an initial value; null when it is dismissed or left blank. */

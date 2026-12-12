@@ -12,10 +12,11 @@
  <Arg name="source" type="string" default=""/>
  <Choose when={args.token.kind == "text"}>{args.token.text}</Choose>
  <html:a class="internal-link" href={args.token.target} when={args.token.kind == "link"}>
-  <On event="click"><Invoke command="obsidian/openLink" target={args.token.target} source={args.source}/></On>
+  <On event="click"><Invoke command="obsidian/openLink" target={args.token.target} source={args.source} newTab={event.ctrlKey || event.metaKey}/></On>
+  <On event="auxclick"><Choose when={event.button == 1}><Invoke command="obsidian/openLink" target={args.token.target} source={args.source} newTab={true}/></Choose></On>
   <On event="mousedown"/>
   {args.token.label}
  </html:a>
- <html:a href={args.token.href} target="_blank" when={args.token.kind == "url"}><On event="mousedown"/>{args.token.label}</html:a>
+ <html:a href={args.token.href} target="_blank" when={args.token.kind == "url"}><On event="click"/><On event="auxclick"/><On event="mousedown"/>{args.token.label}</html:a>
  <html:code when={args.token.kind == "code"}>{args.token.text}</html:code>
 </Component>

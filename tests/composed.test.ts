@@ -2668,13 +2668,20 @@ async function main() {
         );
         await settle();
         const [internal, web] = el.elements();
-        internal.dispatch('click');
+        internal.dispatch('click', { ctrlKey: false, metaKey: false });
+        internal.dispatch('click', { ctrlKey: true });
+        internal.dispatch('auxclick', { button: 1 });
+        internal.dispatch('auxclick', { button: 2 });
         await settle();
-        assert.deepEqual(links, [{ target: 'Fern', source: 'Days/2031-01-02.md' }]);
-        assert.deepEqual(
-            [[...internal.listeners.keys()], [...web.listeners.keys()]],
-            [['click', 'mousedown'], ['mousedown']],
-        );
+        assert.deepEqual(links, [
+            { target: 'Fern', source: 'Days/2031-01-02.md', newTab: false },
+            { target: 'Fern', source: 'Days/2031-01-02.md', newTab: true },
+            { target: 'Fern', source: 'Days/2031-01-02.md', newTab: true },
+        ]);
+        const stopped: string[] = [];
+        for (const name of ['click', 'auxclick', 'mousedown'])
+            web.dispatch(name, { button: 1, stopPropagation: () => stopped.push(name) });
+        assert.deepEqual(stopped, ['click', 'auxclick', 'mousedown']);
         f.dispose();
     });
     await test('replace, json and pluck: every match replaced by text taken as it is, JSON text, one member of each record', () => {
@@ -2860,12 +2867,13 @@ async function main() {
             { path: 'Plots/Garden.md', newTab: false },
             { path: 'Plots/Garden.md', newTab: true },
         ]);
-        for (const link of el.elements().filter(node => node.localName === 'a')) link.dispatch('click');
+        for (const link of el.elements().filter(node => node.localName === 'a'))
+            link.dispatch('click', { ctrlKey: false, metaKey: false });
         await settle();
         assert.deepEqual(f.links, [
-            { target: 'Fern', source: days[0] },
-            { target: 'Gate', source: 'Plots/Garden.md' },
-            { target: 'Moss', source: days[0] },
+            { target: 'Fern', source: days[0], newTab: false },
+            { target: 'Gate', source: 'Plots/Garden.md', newTab: false },
+            { target: 'Moss', source: days[0], newTab: false },
         ]);
         const [container] = byClass(el, 'timeline-container'),
             [journal] = byClass(el, 'journal-text'),
