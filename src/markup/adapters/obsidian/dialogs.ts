@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
-import { CatalogArg, CatalogEntry } from '../../view/catalog';
+import { CatalogArg, CatalogEntry, writable } from '../../view/catalog';
 import { Command } from '../../view/registry';
 import { suggestFor } from './suggest';
 
@@ -24,8 +24,6 @@ export interface Choice {
     description: string | null;
 }
 
-const scalar = (arg: CatalogArg) => ['string', 'number', 'boolean'].includes(arg.type);
-
 /** A dialog's answer: what its callback is given, else `dismissed` once it closes without one. */
 function answer<T>(open: (settle: (value: T) => void) => Dialog, dismissed: T): Promise<T> {
     return new Promise(resolve => {
@@ -41,7 +39,7 @@ function answer<T>(open: (settle: (value: T) => void) => Dialog, dismissed: T): 
 
 /** Text typed into the form as the value its argument's type holds; an empty field leaves the argument out. */
 function typed(arg: CatalogArg, text: string): unknown {
-    if (arg.type === 'string') return text;
+    if (arg.type === 'string' || arg.type === 'any') return text;
     if (arg.type === 'number') {
         const number = Number(text.trim());
         if (!Number.isFinite(number)) throw new Error(`${arg.name} requires a number, not ${text}`);
@@ -56,8 +54,9 @@ export const pickOne = <T extends Choice>(app: App, modals: Modals, title: strin
     answer<T | null>(settle => new modals.pick(app, title, choices, choice => settle(choice as T)), null);
 
 /**
- * A definition's arguments edited in the arguments form, a text field for each one of a plain type: the record they make, values typed by their
- * arguments and the arguments the form does not show kept as they were; null when dismissed.
+ * A definition's arguments edited in the arguments form, a text field for each one a person can write: the record they make, values typed by their
+ * arguments and the arguments the form does not show kept as they were; null when dismissed. A definition that requires an argument the form cannot
+ * fill, and that the values do not hold, has no form.
  */
 export async function editArguments(
     app: App,
@@ -66,7 +65,10 @@ export async function editArguments(
     values: Record<string, unknown>,
     submit: string,
 ): Promise<Record<string, unknown> | null> {
-    const shown = definition.args.filter(scalar);
+    const shown = definition.args.filter(writable);
+    const unfilled = definition.args.filter(arg => arg.required && !writable(arg) && values[arg.name] === undefined);
+    if (unfilled.length)
+        throw new Error(`${definition.title} needs ${unfilled.map(arg => arg.name).join(', ')}, which the form cannot fill`);
     const initialArgs = Object.fromEntries(
         shown.filter(arg => values[arg.name] != null).map(arg => [arg.name, String(values[arg.name])]),
     );

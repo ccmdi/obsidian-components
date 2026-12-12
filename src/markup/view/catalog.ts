@@ -3,16 +3,20 @@ import { Resource, Sink } from '../kernel/resources';
 import { Definition, Value } from '../authoring/terms';
 import { Registry } from './registry';
 
-/** An argument as plain data: its type, whether it is required, and its default when that is a constant. */
+/** An argument as plain data: its type, whether a call must give it (required, and no preset binds it), and its default when that is a constant. */
 export interface CatalogArg {
     name: string;
     type: string;
     required: boolean;
     default?: unknown;
 }
+/** Whether a form asks a person for an argument as text: one of a plain type, or an `any` one a call must give, which takes the text as it is. */
+export const writable = (arg: CatalogArg) =>
+    ['string', 'number', 'boolean'].includes(arg.type) || (arg.type === 'any' && arg.required);
 /**
  * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name), its
- * icon, description and arguments through its presets, and whether a person can place it on its own from a picker.
+ * icon, description and arguments through its presets, and whether a person can place it on its own from a picker: it is not a part, and a form can
+ * fill every argument it requires.
  */
 export interface CatalogEntry {
     id: string;
@@ -65,7 +69,12 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
             arg.default?.kind === 'value' ? { value: arg.default.value, owner: component } : undefined,
         );
         const fixed = binding && registry.constant(binding.value, binding.owner.imports, split(binding.owner.id)[0]);
-        return { name, type: arg.type, required: arg.required, ...(fixed ? { default: fixed.value } : {}) };
+        return {
+            name,
+            type: arg.type,
+            required: arg.required && !binding,
+            ...(fixed ? { default: fixed.value } : {}),
+        };
     });
     const name = registry.find(bare, {}) === definition.id ? bare : `${namespace}:${bare}`;
     return {
@@ -75,7 +84,7 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
         icon: chain.find(def => def.icon)?.icon ?? null,
         description: chain.find(def => def.description)?.description ?? null,
         args,
-        placeable: !chain.some(def => def.part),
+        placeable: !chain.some(def => def.part) && args.every(arg => !arg.required || writable(arg)),
     };
 }
 

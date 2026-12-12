@@ -562,6 +562,17 @@ async function main() {
             ),
             [false, false, false, false],
         );
+        const places = entries().find(entry => entry.id === 'std/places')!,
+            kanban = entries().find(entry => entry.id === 'std/kanban')!;
+        assert.deepEqual(
+            [places.placeable, places.args[0], kanban.placeable, kanban.args[0]],
+            [
+                true,
+                { name: 'source', type: 'any', required: true },
+                false,
+                { name: 'items', type: 'list', required: true },
+            ],
+        );
         assert.deepEqual(
             [fern.title, fern.icon, fern.description, fern.args.slice(0, 2)],
             [
@@ -569,7 +580,7 @@ async function main() {
                 'sprout',
                 'A plant',
                 [
-                    { name: 'label', type: 'string', required: true, default: 'Fern' },
+                    { name: 'label', type: 'string', required: false, default: 'Fern' },
                     { name: 'height', type: 'number', required: false, default: 7 },
                 ],
             ],
@@ -622,6 +633,8 @@ async function main() {
                 { name: 'height', type: 'number', required: false, default: 3 },
                 { name: 'tall', type: 'boolean', required: false },
                 { name: 'tags', type: 'list', required: false },
+                { name: 'soil', type: 'any', required: true },
+                { name: 'mood', type: 'any', required: false },
             ],
         };
         const choices = [
@@ -642,10 +655,18 @@ async function main() {
         const [name, args, options] = dialogs.last().args;
         assert.deepEqual(
             [name, args, options.submitText, options.initialArgs],
-            ['Plant', plant.args.slice(0, 3), 'Update Widget', { name: 'Fern', height: '3' }],
+            ['Plant', [...plant.args.slice(0, 3), plant.args[4]], 'Update Widget', { name: 'Fern', height: '3' }],
         );
-        dialogs.last().answer({ name: 'Oak', height: ' 12 ', tall: 'true' });
-        assert.deepEqual(await edited, { tags: ['a'], name: 'Oak', height: 12, tall: true });
+        dialogs.last().answer({ name: 'Oak', height: ' 12 ', tall: 'true', soil: ' loam ' });
+        assert.deepEqual(await edited, { tags: ['a'], name: 'Oak', height: 12, tall: true, soil: ' loam ' });
+        const bed = { ...plant, args: [...plant.args, { name: 'rows', type: 'list', required: true }] };
+        await assert.rejects(
+            commands.editArgs({ definition: bed, values: {} }, context) as Promise<unknown>,
+            /Plant needs rows, which the form cannot fill/,
+        );
+        const kept = commands.editArgs({ definition: bed, values: { rows: [1] } }, context) as Promise<unknown>;
+        dialogs.last().answer({ name: 'Ash' });
+        assert.deepEqual(await kept, { rows: [1], name: 'Ash' });
         const cleared = commands.editArgs(
             { definition: plant, values: { name: 'Fern', height: 3 } },
             context,
@@ -717,15 +738,12 @@ async function main() {
                     'Add Widget',
                     [
                         'calendar',
-                        'stat-chart',
                         'clock',
                         'countdown',
-                        'kanban',
                         'launcher',
                         'media',
                         'navigate',
                         'note-embed',
-                        'panel-cards',
                         'places',
                         'plant',
                         'progress-bar',
@@ -733,9 +751,7 @@ async function main() {
                         'property-status',
                         'random-media',
                         'reminders',
-                        'row-cards',
                         'sprout',
-                        'tile-cards',
                         'timeline',
                         'analytics',
                     ],
