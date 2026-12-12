@@ -56,7 +56,13 @@
   var NOT_FOUND = "User not found. Make sure the user ID is correct and the user is in the Lanyard Discord server (https://discord.gg/lanyard).";
   var INVALID = "Invalid user ID or request format. Make sure the user ID is correct.";
   var colors = { online: "#23a55a", idle: "#f0b232", dnd: "#f23f43" };
-  var kinds = { 0: "Playing", 1: "Streaming", 2: "Listening to", 3: "Watching", 5: "Competing in" };
+  var kinds = {
+    0: "Playing",
+    1: "Streaming",
+    2: "Listening to",
+    3: "Watching",
+    5: "Competing in"
+  };
   function artwork(activity) {
     var _a;
     const image = (_a = activity.assets) == null ? void 0 : _a.large_image;
@@ -166,10 +172,12 @@
     open({ application }, sink) {
       if (typeof application !== "string" || !application)
         throw new Error("icon requires an application id");
-      (0, import_obsidian.requestUrl)({ url: `https://discord.com/api/v10/applications/${application}/rpc` }).then((response) => {
-        var _a;
-        return ((_a = response.json) == null ? void 0 : _a.icon) ? `https://cdn.discordapp.com/app-icons/${application}/${response.json.icon}.png` : null;
-      }).catch(() => null).then((address) => sink.ready(address));
+      (0, import_obsidian.requestUrl)({ url: `https://discord.com/api/v10/applications/${application}/rpc` }).then(
+        (response) => {
+          var _a;
+          return ((_a = response.json) == null ? void 0 : _a.icon) ? `https://cdn.discordapp.com/app-icons/${application}/${response.json.icon}.png` : null;
+        }
+      ).catch(() => null).then((address) => sink.ready(address));
     }
   };
   function elapsed(start, now) {
@@ -179,96 +187,98 @@
   }
   var recipe = () => ({
     resources: { presence, icon },
-    functions: { elapsed: { parameters: ["start", "now"], invoke: ({ start, now }) => elapsed(Number(start), Number(now)) } }
+    functions: {
+      elapsed: { parameters: ["start", "now"], invoke: ({ start, now }) => elapsed(Number(start), Number(now)) }
+    }
   });
   var discord_default = recipe;
 
   // recipes/discord/discord.package.ts
-  api.install({ ...discord_default({ app }), namespace: "discord", sources: [{ "path": "discord/discord.component", "text": `<Component name="status" description="Show a Discord user's status and activity">
- <Arg name="userId" type="string" required={true}/>
- <Arg name="showActivity" type="boolean" default={true}/>
- <Arg name="hideProfile" type="boolean" default={false}/>
- <Host css:position="relative"/>
- <Read name="presence" from="presence" userId={args.userId}/>
- <Let name="connection" value={if(presence.connected, "connection-status", "connection-status disconnected")}/>
- <html:div class={if(args.hideProfile, "discord-status-container hide-profile", "discord-status-container")}>
-  <Choose when={presence.problem != null}>
-   <html:div class="discord-error" style="color: var(--text-error); padding: 16px; text-align: center; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 12px;">{"\u274C " + presence.problem}</html:div>
-   <Else>
-    <Choose when={presence.profile != null}>
-     <html:div class="discord-status-wrapper">
-      <html:div class="discord-avatar">
-       <html:img src={presence.profile.avatar} alt={presence.profile.alt}/>
-       <html:div class="status-indicator" css:background-color={presence.profile.color}/>
-      </html:div>
-      <html:div class="discord-info">
-       <html:div class="discord-username">{presence.profile.name}</html:div>
-       <html:div class="discord-status-text">{presence.profile.status}</html:div>
-       <html:div class="custom-status" when={presence.profile.custom != null}>{presence.profile.custom}</html:div>
-      </html:div>
-     </html:div>
-     <Each items={if(args.showActivity, presence.activities, array())} as="activity" key={activity.key}>
-      <activity activity={activity}/>
-     </Each>
-     <html:div class={connection}/>
-     <Else>
-      <html:div class={connection}/>
-      <html:div class="discord-status-wrapper">
-       <html:div class="discord-avatar">
-        <html:div class="loading-placeholder" style="width:clamp(32px, 12vw, 48px); height:clamp(32px, 12vw, 48px); border-radius:50%;"/>
-        <html:div class="loading-placeholder status-indicator" style="width:clamp(12px, 4vw, 16px); height:clamp(12px, 4vw, 16px); border-radius:50%;"/>
-       </html:div>
-       <html:div class="discord-info">
-        <html:div class="discord-username loading-placeholder" style="width:60%; height:clamp(14px, 4vw, 16px); border-radius:4px;"/>
-        <html:div class="discord-status-text loading-placeholder" style="width:40%; height:clamp(11px, 3.2vw, 13px); border-radius:4px; margin-top:4px;"/>
-       </html:div>
-      </html:div>
-     </Else>
-    </Choose>
-   </Else>
-  </Choose>
- </html:div>
- <html:div class="discord-tooltip"/>
-</Component>
-<Component name="activity">
- <Arg name="activity" type="record" required={true}/>
- <Choose when={args.activity.application != null}>
-  <Read name="icon" from="icon" application={args.activity.application}/>
-  <card activity={args.activity} artwork={icon}/>
-  <Else><card activity={args.activity} artwork={args.activity.artwork}/></Else>
- </Choose>
-</Component>
-<Component name="card">
- <Arg name="activity" type="record" required={true}/>
- <Arg name="artwork" type="string"/>
- <html:div class="discord-activity-card" data-key={args.activity.key}>
-  <Each items={array(args.artwork ?? "")} as="address" key={address}>
-   <artwork address={address} title={args.activity.name}/>
-  </Each>
-  <html:div class="activity-info">
-   <html:div class="activity-title">{args.activity.name}</html:div>
-   <html:div class="activity-subtitle">{args.activity.subtitle}</html:div>
-  </html:div>
-  <html:div class="activity-controls">
-   <timer when={args.activity.start != null} start={args.activity.start}/>
-  </html:div>
- </html:div>
-</Component>
-<Component name="artwork">
- <Arg name="address" type="string" required={true}/>
- <Arg name="title" type="string" required={true}/>
- <State name="loaded" initial={false}>
-  <html:div class={if(loaded, "activity-artwork has-image", "activity-artwork")}>
-   <html:img when={args.address != ""} src={args.address} alt={args.title + " artwork"} class={if(loaded, "loaded", null)}>
-    <On event="load"><Invoke command="std/commit" location={state.loaded} operation="set" value={true}/></On>
-   </html:img>
-  </html:div>
- </State>
-</Component>
-<Component name="timer">
- <Arg name="start" type="number" required={true}/>
- <Read name="now" from="obsidian/clock" interval={1000}/>
- <html:div class="activity-timer">{elapsed(args.start, now)}</html:div>
-</Component>
-` }, { "path": "discord/discord.css", "text": ".discord-status-container {\r\n    background: var(--background-secondary);\r\n    border: 1px solid var(--background-modifier-border);\r\n    border-radius: 12px;\r\n    padding: 8px;\r\n    font-family: var(--font-interface);\r\n    transition: all 0.2s ease;\r\n    max-width: 100%;\r\n    box-sizing: border-box;\r\n    container-type: inline-size;\r\n    min-height: 64px;\r\n    display: flex;\r\n    flex-direction: column;\r\n    justify-content: center;\r\n}\r\n\r\n/* Use CSS clamp for truly responsive height based on container width */\r\n.discord-status-container {\r\n    min-height: 72px;\r\n}\r\n\r\n/* Widget-space specific adjustments */\r\n.widget-content .discord-status-container {\r\n    min-height: clamp(48px, 12vw, 60px);\r\n}\r\n.discord-status-wrapper {\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 3%;\r\n    width: 100%;\r\n}\r\n.discord-status-container.hide-profile .discord-status-wrapper {\r\n    display: none;\r\n}\r\n.discord-status-container.hide-profile {\r\n    padding: 0;\r\n    background: none;\r\n    border: none;\r\n}\r\n.discord-avatar {\r\n    position: relative;\r\n    flex-shrink: 0;\r\n}\r\n.discord-avatar img {\r\n    width: clamp(32px, 12vw, 48px);\r\n    height: clamp(32px, 12vw, 48px);\r\n    border-radius: 50%;\r\n    border: 2px solid var(--background-secondary);\r\n}\r\n.status-indicator {\r\n    position: absolute;\r\n    bottom: -2px;\r\n    right: -2px;\r\n    width: clamp(12px, 4vw, 16px);\r\n    height: clamp(12px, 4vw, 16px);\r\n    border-radius: 50%;\r\n    border: 3px solid var(--background-secondary);\r\n    box-shadow: 0 2px 4px rgba(0,0,0,0.2);\r\n}\r\n.discord-info {\r\n    flex: 1;\r\n    min-width: 0;\r\n}\r\n@container (max-width: 200px) {\r\n    .discord-info {\r\n        display: none !important;\r\n    }\r\n    .activity-info {\r\n        display: none !important;\r\n    }\r\n    .discord-activity-card {\r\n        gap: 3%;\r\n    }\r\n    .activity-artwork {\r\n        flex: 1;\r\n        width: 50%;\r\n        height: 100%;\r\n        aspect-ratio: 1;\r\n    }\r\n    .activity-artwork img {\r\n        aspect-ratio: 1;\r\n        object-fit: cover;\r\n    }\r\n    .activity-controls {\r\n        flex: 1;\r\n        align-items: center !important;\r\n        justify-content: center;\r\n    }\r\n    .activity-timer {\r\n        font-size: clamp(12px, 4vw, 18px);\r\n        font-weight: 600;\r\n    }\r\n    .discord-avatar {\r\n        flex: 1;\r\n        display: flex;\r\n        align-items: center;\r\n        justify-content: center;\r\n        padding: 8px;\r\n    }\r\n    .discord-avatar img {\r\n        width: clamp(45px, 15vw, 65px);\r\n        height: clamp(45px, 15vw, 65px);\r\n        aspect-ratio: 1;\r\n    }\r\n    .discord-avatar .status-indicator {\r\n        position: absolute;\r\n        bottom: 6%;\r\n        right: 33%;\r\n    }\r\n}\r\n.discord-username {\r\n    font-weight: 600;\r\n    font-size: clamp(14px, 4vw, 16px);\r\n    color: var(--text-normal);\r\n    margin-bottom: 2px;\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n}\r\n.discord-status-text {\r\n    font-size: clamp(11px, 3.2vw, 13px);\r\n    color: var(--text-muted);\r\n    margin-bottom: 4px;\r\n}\r\n.custom-status {\r\n    font-size: clamp(10px, 3vw, 12px);\r\n    color: var(--text-faint);\r\n    font-style: italic;\r\n    margin-top: 2px;\r\n}\r\n.discord-activity {\r\n    margin-top: 2%;\r\n    padding: 4px;\r\n    background: var(--background-primary);\r\n    border-radius: 8px;\r\n    border-left: 3px solid var(--interactive-accent);\r\n}\r\n.activity-name {\r\n    font-weight: 500;\r\n    font-size: 13px;\r\n    color: var(--text-normal);\r\n    margin-bottom: 2px;\r\n}\r\n.activity-details, .activity-state {\r\n    font-size: 11px;\r\n    color: var(--text-muted);\r\n    line-height: 1.3;\r\n}\r\n.discord-activity-card {\r\n    margin-top: 2%;\r\n    padding: 4px;\r\n    background: var(--background-secondary);\r\n    border-radius: 12px;\r\n    display: flex;\r\n    align-items: center;\r\n    gap: 3%;\r\n    position: relative;\r\n    overflow: hidden;\r\n}\r\n.activity-artwork {\r\n    width: clamp(32px, 10vw, 40px);\r\n    background: var(--background-primary);\r\n    border: 1px solid var(--background-modifier-border);\r\n    border-radius: 6px;\r\n    flex-shrink: 0;\r\n    display: flex;\r\n    align-items: center;\r\n    justify-content: center;\r\n    font-size: clamp(14px, 4.5vw, 18px);\r\n    color: var(--text-muted);\r\n    position: relative;\r\n    overflow: hidden;\r\n}\r\n.activity-artwork img {\r\n    width: 100%;\r\n    height: 100%;\r\n    object-fit: cover;\r\n    border-radius: 6px;\r\n    opacity: 0;\r\n    transition: opacity 0.3s ease;\r\n}\r\n.activity-artwork img.loaded {\r\n    opacity: 1;\r\n}\r\n.activity-artwork::after {\r\n    content: '\u266A';\r\n    position: absolute;\r\n    font-size: 14px;\r\n    color: var(--text-faint);\r\n    z-index: 1;\r\n    transition: opacity 0.3s ease;\r\n}\r\n.activity-artwork.has-image::after {\r\n    opacity: 0;\r\n}\r\n.activity-info {\r\n    flex: 1;\r\n    min-width: 0;\r\n    display: flex;\r\n    flex-direction: column;\r\n    gap: 2px;\r\n}\r\n.activity-title {\r\n    font-weight: 500;\r\n    font-size: clamp(12px, 3.5vw, 14px);\r\n    color: var(--text-normal);\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n}\r\n.activity-subtitle {\r\n    font-size: clamp(10px, 3vw, 12px);\r\n    color: var(--text-muted);\r\n    white-space: nowrap;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n}\r\n.activity-controls {\r\n    display: flex;\r\n    flex-direction: column;\r\n    align-items: flex-end;\r\n    gap: 4px;\r\n    flex-shrink: 0;\r\n}\r\n.activity-timer {\r\n    color: var(--text-faint);\r\n    font-family: var(--font-interface);\r\n}\r\n.connection-status {\r\n    position: absolute;\r\n    top: 8px;\r\n    right: 8px;\r\n    width: 8px;\r\n    height: 8px;\r\n    border-radius: 50%;\r\n    background: var(--text-error);\r\n    transition: opacity 0.2s ease;\r\n    opacity: 0;\r\n}\r\n.connection-status.disconnected {\r\n    opacity: 1;\r\n}\r\n.loading-placeholder {\r\n    background: linear-gradient(90deg, var(--background-modifier-border) 25%, transparent 37%, var(--background-modifier-border) 63%);\r\n    background-size: 400% 100%;\r\n    animation: loading 1.4s ease infinite;\r\n}\r\n@keyframes loading {\r\n    0% { background-position: 100% 50%; }\r\n    100% { background-position: 0% 50%; }\r\n}\r\n.discord-tooltip {\r\n    position: absolute;\r\n    background: var(--background-tooltip);\r\n    color: var(--text-on-accent);\r\n    padding: 8px 12px;\r\n    border-radius: 6px;\r\n    font-size: 12px;\r\n    white-space: nowrap;\r\n    z-index: 1000;\r\n    opacity: 0;\r\n    transition: opacity 0.2s ease;\r\n    pointer-events: none;\r\n    transform: translateX(-50%) translateY(-100%);\r\n    margin-top: -8px;\r\n    box-shadow: 0 4px 12px rgba(0,0,0,0.15);\r\n}\r\n" }] });
+  api.install({ ...discord_default({ app }), namespace: "discord", sources: [{ "path": "discord/discord.component", "text": `<Component name="status" description="Show a Discord user's status and activity">\r
+ <Arg name="userId" type="string" required={true}/>\r
+ <Arg name="showActivity" type="boolean" default={true}/>\r
+ <Arg name="hideProfile" type="boolean" default={false}/>\r
+ <Host css:position="relative"/>\r
+ <Read name="presence" from="presence" userId={args.userId}/>\r
+ <Let name="connection" value={if(presence.connected, "connection-status", "connection-status disconnected")}/>\r
+ <html:div class={if(args.hideProfile, "discord-status-container hide-profile", "discord-status-container")}>\r
+  <Choose when={presence.problem != null}>\r
+   <html:div class="discord-error" style="color: var(--text-error); padding: 16px; text-align: center; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: 12px;">{"\u274C " + presence.problem}</html:div>\r
+   <Else>\r
+    <Choose when={presence.profile != null}>\r
+     <html:div class="discord-status-wrapper">\r
+      <html:div class="discord-avatar">\r
+       <html:img src={presence.profile.avatar} alt={presence.profile.alt}/>\r
+       <html:div class="status-indicator" css:background-color={presence.profile.color}/>\r
+      </html:div>\r
+      <html:div class="discord-info">\r
+       <html:div class="discord-username">{presence.profile.name}</html:div>\r
+       <html:div class="discord-status-text">{presence.profile.status}</html:div>\r
+       <html:div class="custom-status" when={presence.profile.custom != null}>{presence.profile.custom}</html:div>\r
+      </html:div>\r
+     </html:div>\r
+     <Each items={if(args.showActivity, presence.activities, array())} as="activity" key={activity.key}>\r
+      <activity activity={activity}/>\r
+     </Each>\r
+     <html:div class={connection}/>\r
+     <Else>\r
+      <html:div class={connection}/>\r
+      <html:div class="discord-status-wrapper">\r
+       <html:div class="discord-avatar">\r
+        <html:div class="loading-placeholder" style="width:clamp(32px, 12vw, 48px); height:clamp(32px, 12vw, 48px); border-radius:50%;"/>\r
+        <html:div class="loading-placeholder status-indicator" style="width:clamp(12px, 4vw, 16px); height:clamp(12px, 4vw, 16px); border-radius:50%;"/>\r
+       </html:div>\r
+       <html:div class="discord-info">\r
+        <html:div class="discord-username loading-placeholder" style="width:60%; height:clamp(14px, 4vw, 16px); border-radius:4px;"/>\r
+        <html:div class="discord-status-text loading-placeholder" style="width:40%; height:clamp(11px, 3.2vw, 13px); border-radius:4px; margin-top:4px;"/>\r
+       </html:div>\r
+      </html:div>\r
+     </Else>\r
+    </Choose>\r
+   </Else>\r
+  </Choose>\r
+ </html:div>\r
+ <html:div class="discord-tooltip"/>\r
+</Component>\r
+<Component name="activity" part={true}>\r
+ <Arg name="activity" type="record" required={true}/>\r
+ <Choose when={args.activity.application != null}>\r
+  <Read name="icon" from="icon" application={args.activity.application}/>\r
+  <card activity={args.activity} artwork={icon}/>\r
+  <Else><card activity={args.activity} artwork={args.activity.artwork}/></Else>\r
+ </Choose>\r
+</Component>\r
+<Component name="card" part={true}>\r
+ <Arg name="activity" type="record" required={true}/>\r
+ <Arg name="artwork" type="string"/>\r
+ <html:div class="discord-activity-card" data-key={args.activity.key}>\r
+  <Each items={array(args.artwork ?? "")} as="address" key={address}>\r
+   <artwork address={address} title={args.activity.name}/>\r
+  </Each>\r
+  <html:div class="activity-info">\r
+   <html:div class="activity-title">{args.activity.name}</html:div>\r
+   <html:div class="activity-subtitle">{args.activity.subtitle}</html:div>\r
+  </html:div>\r
+  <html:div class="activity-controls">\r
+   <timer when={args.activity.start != null} start={args.activity.start}/>\r
+  </html:div>\r
+ </html:div>\r
+</Component>\r
+<Component name="artwork" part={true}>\r
+ <Arg name="address" type="string" required={true}/>\r
+ <Arg name="title" type="string" required={true}/>\r
+ <State name="loaded" initial={false}>\r
+  <html:div class={if(loaded, "activity-artwork has-image", "activity-artwork")}>\r
+   <html:img when={args.address != ""} src={args.address} alt={args.title + " artwork"} class={if(loaded, "loaded", null)}>\r
+    <On event="load"><Invoke command="std/commit" location={state.loaded} operation="set" value={true}/></On>\r
+   </html:img>\r
+  </html:div>\r
+ </State>\r
+</Component>\r
+<Component name="timer" part={true}>\r
+ <Arg name="start" type="number" required={true}/>\r
+ <Read name="now" from="obsidian/clock" interval={1000}/>\r
+ <html:div class="activity-timer">{elapsed(args.start, now)}</html:div>\r
+</Component>\r
+` }, { "path": "discord/discord.css", "text": ".discord-status-container {\n    background: var(--background-secondary);\n    border: 1px solid var(--background-modifier-border);\n    border-radius: 12px;\n    padding: 8px;\n    font-family: var(--font-interface);\n    transition: all 0.2s ease;\n    max-width: 100%;\n    box-sizing: border-box;\n    container-type: inline-size;\n    min-height: 64px;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n}\n\n/* Use CSS clamp for truly responsive height based on container width */\n.discord-status-container {\n    min-height: 72px;\n}\n\n/* Widget-space specific adjustments */\n.widget-content .discord-status-container {\n    min-height: clamp(48px, 12vw, 60px);\n}\n.discord-status-wrapper {\n    display: flex;\n    align-items: center;\n    gap: 3%;\n    width: 100%;\n}\n.discord-status-container.hide-profile .discord-status-wrapper {\n    display: none;\n}\n.discord-status-container.hide-profile {\n    padding: 0;\n    background: none;\n    border: none;\n}\n.discord-avatar {\n    position: relative;\n    flex-shrink: 0;\n}\n.discord-avatar img {\n    width: clamp(32px, 12vw, 48px);\n    height: clamp(32px, 12vw, 48px);\n    border-radius: 50%;\n    border: 2px solid var(--background-secondary);\n}\n.status-indicator {\n    position: absolute;\n    bottom: -2px;\n    right: -2px;\n    width: clamp(12px, 4vw, 16px);\n    height: clamp(12px, 4vw, 16px);\n    border-radius: 50%;\n    border: 3px solid var(--background-secondary);\n    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);\n}\n.discord-info {\n    flex: 1;\n    min-width: 0;\n}\n@container (max-width: 200px) {\n    .discord-info {\n        display: none !important;\n    }\n    .activity-info {\n        display: none !important;\n    }\n    .discord-activity-card {\n        gap: 3%;\n    }\n    .activity-artwork {\n        flex: 1;\n        width: 50%;\n        height: 100%;\n        aspect-ratio: 1;\n    }\n    .activity-artwork img {\n        aspect-ratio: 1;\n        object-fit: cover;\n    }\n    .activity-controls {\n        flex: 1;\n        align-items: center !important;\n        justify-content: center;\n    }\n    .activity-timer {\n        font-size: clamp(12px, 4vw, 18px);\n        font-weight: 600;\n    }\n    .discord-avatar {\n        flex: 1;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 8px;\n    }\n    .discord-avatar img {\n        width: clamp(45px, 15vw, 65px);\n        height: clamp(45px, 15vw, 65px);\n        aspect-ratio: 1;\n    }\n    .discord-avatar .status-indicator {\n        position: absolute;\n        bottom: 6%;\n        right: 33%;\n    }\n}\n.discord-username {\n    font-weight: 600;\n    font-size: clamp(14px, 4vw, 16px);\n    color: var(--text-normal);\n    margin-bottom: 2px;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n.discord-status-text {\n    font-size: clamp(11px, 3.2vw, 13px);\n    color: var(--text-muted);\n    margin-bottom: 4px;\n}\n.custom-status {\n    font-size: clamp(10px, 3vw, 12px);\n    color: var(--text-faint);\n    font-style: italic;\n    margin-top: 2px;\n}\n.discord-activity {\n    margin-top: 2%;\n    padding: 4px;\n    background: var(--background-primary);\n    border-radius: 8px;\n    border-left: 3px solid var(--interactive-accent);\n}\n.activity-name {\n    font-weight: 500;\n    font-size: 13px;\n    color: var(--text-normal);\n    margin-bottom: 2px;\n}\n.activity-details,\n.activity-state {\n    font-size: 11px;\n    color: var(--text-muted);\n    line-height: 1.3;\n}\n.discord-activity-card {\n    margin-top: 2%;\n    padding: 4px;\n    background: var(--background-secondary);\n    border-radius: 12px;\n    display: flex;\n    align-items: center;\n    gap: 3%;\n    position: relative;\n    overflow: hidden;\n}\n.activity-artwork {\n    width: clamp(32px, 10vw, 40px);\n    background: var(--background-primary);\n    border: 1px solid var(--background-modifier-border);\n    border-radius: 6px;\n    flex-shrink: 0;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    font-size: clamp(14px, 4.5vw, 18px);\n    color: var(--text-muted);\n    position: relative;\n    overflow: hidden;\n}\n.activity-artwork img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    border-radius: 6px;\n    opacity: 0;\n    transition: opacity 0.3s ease;\n}\n.activity-artwork img.loaded {\n    opacity: 1;\n}\n.activity-artwork::after {\n    content: '\u266A';\n    position: absolute;\n    font-size: 14px;\n    color: var(--text-faint);\n    z-index: 1;\n    transition: opacity 0.3s ease;\n}\n.activity-artwork.has-image::after {\n    opacity: 0;\n}\n.activity-info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n}\n.activity-title {\n    font-weight: 500;\n    font-size: clamp(12px, 3.5vw, 14px);\n    color: var(--text-normal);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n.activity-subtitle {\n    font-size: clamp(10px, 3vw, 12px);\n    color: var(--text-muted);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n.activity-controls {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-end;\n    gap: 4px;\n    flex-shrink: 0;\n}\n.activity-timer {\n    color: var(--text-faint);\n    font-family: var(--font-interface);\n}\n.connection-status {\n    position: absolute;\n    top: 8px;\n    right: 8px;\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: var(--text-error);\n    transition: opacity 0.2s ease;\n    opacity: 0;\n}\n.connection-status.disconnected {\n    opacity: 1;\n}\n.loading-placeholder {\n    background: linear-gradient(\n        90deg,\n        var(--background-modifier-border) 25%,\n        transparent 37%,\n        var(--background-modifier-border) 63%\n    );\n    background-size: 400% 100%;\n    animation: loading 1.4s ease infinite;\n}\n@keyframes loading {\n    0% {\n        background-position: 100% 50%;\n    }\n    100% {\n        background-position: 0% 50%;\n    }\n}\n.discord-tooltip {\n    position: absolute;\n    background: var(--background-tooltip);\n    color: var(--text-on-accent);\n    padding: 8px 12px;\n    border-radius: 6px;\n    font-size: 12px;\n    white-space: nowrap;\n    z-index: 1000;\n    opacity: 0;\n    transition: opacity 0.2s ease;\n    pointer-events: none;\n    transform: translateX(-50%) translateY(-100%);\n    margin-top: -8px;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);\n}\n" }] });
 })();
