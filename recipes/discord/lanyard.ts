@@ -53,7 +53,12 @@ const NOT_FOUND =
     'User not found. Make sure the user ID is correct and the user is in the Lanyard Discord server (https://discord.gg/lanyard).';
 const INVALID = 'Invalid user ID or request format. Make sure the user ID is correct.';
 
-const colors: Record<string, string> = { online: '#23a55a', idle: '#f0b232', dnd: '#f23f43' };
+const statuses: Record<string, Pick<Profile, 'status' | 'color'>> = {
+    online: { status: 'Online', color: '#23a55a' },
+    idle: { status: 'Idle', color: '#f0b232' },
+    dnd: { status: 'Do Not Disturb', color: '#f23f43' },
+    offline: { status: 'Offline', color: '#80848e' },
+};
 const kinds: Record<number, string> = {
     0: 'Playing',
     1: 'Streaming',
@@ -94,14 +99,12 @@ function cards(activities: LanyardActivity[]): Activity[] {
 }
 
 function shown(userId: string, user: LanyardUser, presence: LanyardPresence): Pick<Presence, 'profile' | 'activities'> {
-    const status = presence.discord_status;
     return {
         profile: {
             name: user.display_name || user.username,
             avatar: `https://cdn.discordapp.com/avatars/${userId}/${user.avatar}.png?size=128`,
             alt: `${user.username}'s avatar`,
-            status: status.charAt(0).toUpperCase() + status.slice(1),
-            color: colors[status] ?? '#80848e',
+            ...(statuses[presence.discord_status] ?? statuses.offline),
             custom: presence.activities.find(a => a.type === 4)?.state || null,
         },
         activities: cards(presence.activities),

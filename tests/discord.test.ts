@@ -476,7 +476,7 @@ function icons() {
         assert.equal(
             block.el.innerHTML,
             old.block(
-                fern('Dnd', '#f23f43') +
+                fern('Do Not Disturb', '#f23f43') +
                     old.card(
                         '2-Spotify',
                         'Spotify',

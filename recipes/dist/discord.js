@@ -55,7 +55,12 @@
   var RECONNECT_MS = 5e3;
   var NOT_FOUND = "User not found. Make sure the user ID is correct and the user is in the Lanyard Discord server (https://discord.gg/lanyard).";
   var INVALID = "Invalid user ID or request format. Make sure the user ID is correct.";
-  var colors = { online: "#23a55a", idle: "#f0b232", dnd: "#f23f43" };
+  var statuses = {
+    online: { status: "Online", color: "#23a55a" },
+    idle: { status: "Idle", color: "#f0b232" },
+    dnd: { status: "Do Not Disturb", color: "#f23f43" },
+    offline: { status: "Offline", color: "#80848e" }
+  };
   var kinds = {
     0: "Playing",
     1: "Streaming",
@@ -93,14 +98,12 @@
   }
   function shown(userId, user, presence2) {
     var _a, _b;
-    const status = presence2.discord_status;
     return {
       profile: {
         name: user.display_name || user.username,
         avatar: `https://cdn.discordapp.com/avatars/${userId}/${user.avatar}.png?size=128`,
         alt: `${user.username}'s avatar`,
-        status: status.charAt(0).toUpperCase() + status.slice(1),
-        color: (_a = colors[status]) != null ? _a : "#80848e",
+        ...(_a = statuses[presence2.discord_status]) != null ? _a : statuses.offline,
         custom: ((_b = presence2.activities.find((a) => a.type === 4)) == null ? void 0 : _b.state) || null
       },
       activities: cards(presence2.activities)
