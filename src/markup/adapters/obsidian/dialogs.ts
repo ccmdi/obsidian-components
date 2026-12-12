@@ -8,10 +8,11 @@ interface Dialog {
     close(): void;
     onClose(): void;
 }
+/** What the arguments form opens with, and what it is told of each submit: the problems with the texts entered, none once they are taken. */
 export interface FormOptions {
     submitText: string;
     initialArgs: Record<string, string>;
-    onSubmit(args: Record<string, string>): void;
+    onSubmit(args: Record<string, string>): string[];
 }
 /** The modal classes the dialogs open: the arguments form, the confirmation, and a picker of titled, described choices. */
 export interface Modals {
@@ -37,7 +38,7 @@ function answer<T>(open: (settle: (value: T) => void) => Dialog, dismissed: T): 
     });
 }
 
-/** Text typed into the form as the value its argument's type holds; an empty field leaves the argument out. */
+/** Text typed into the form as the value its argument's type holds. */
 function typed(arg: CatalogArg, text: string): unknown {
     if (arg.type === 'string' || arg.type === 'any') return text;
     if (arg.type === 'number') {
@@ -54,9 +55,59 @@ export const pickOne = <T extends Choice>(app: App, modals: Modals, title: strin
     answer<T | null>(settle => new modals.pick(app, title, choices, choice => settle(choice as T)), null);
 
 /**
+ * What a form's texts say against the texts it opened with: each argument whose text changed, typed by its argument or undefined when emptied, and
+ * the problems that keep the form open.
+ */
+export function readForm(
+    args: CatalogArg[],
+    opened: Record<string, string>,
+    texts: Record<string, string>,
+): { changed: Record<string, unknown>; problems: string[] } {
+    const problems = Object.keys(texts)
+        .filter(name => !args.some(arg => arg.name === name))
+        .map(name => `There is no argument ${name}`);
+    const missing = args.filter(arg => arg.required && !texts[arg.name]?.trim()).map(arg => arg.name);
+    if (missing.length) problems.push(`Missing required arguments: ${missing.join(', ')}`);
+    const changed: Record<string, unknown> = {};
+    for (const arg of args) {
+        const text = texts[arg.name] ?? '';
+        if (text === (opened[arg.name] ?? '')) continue;
+        try {
+            changed[arg.name] = text.trim() ? typed(arg, text) : undefined;
+        } catch (error) {
+            problems.push((error as Error).message);
+        }
+    }
+    return { changed, problems };
+}
+
+/** The arguments form over arguments, opened on their texts: the arguments a person changed, as `readForm` reads them; null when dismissed. */
+export const fillForm = (
+    app: App,
+    modals: Modals,
+    title: string,
+    args: CatalogArg[],
+    opened: Record<string, string>,
+    submit: string,
+) =>
+    answer<Record<string, unknown> | null>(
+        settle =>
+            new modals.form(app, title, args, {
+                submitText: submit,
+                initialArgs: opened,
+                onSubmit: texts => {
+                    const { changed, problems } = readForm(args, opened, texts);
+                    if (!problems.length) settle(changed);
+                    return problems;
+                },
+            }),
+        null,
+    );
+
+/**
  * A definition's arguments edited in the arguments form, a text field for each one a person can write: the record they make, values typed by their
- * arguments and the arguments the form does not show kept as they were; null when dismissed. A definition that requires an argument the form cannot
- * fill, and that the values do not hold, has no form.
+ * arguments and the arguments the form does not show or the person left as they were kept; null when dismissed. A definition that requires an argument
+ * the form cannot fill, and that the values do not hold, has no form.
  */
 export async function editArguments(
     app: App,
@@ -69,23 +120,11 @@ export async function editArguments(
     const unfilled = definition.args.filter(arg => arg.required && !writable(arg) && values[arg.name] === undefined);
     if (unfilled.length)
         throw new Error(`${definition.title} needs ${unfilled.map(arg => arg.name).join(', ')}, which the form cannot fill`);
-    const initialArgs = Object.fromEntries(
+    const opened = Object.fromEntries(
         shown.filter(arg => values[arg.name] != null).map(arg => [arg.name, String(values[arg.name])]),
     );
-    const entered = await answer<Record<string, string> | null>(
-        settle => new modals.form(app, definition.title, shown, { submitText: submit, initialArgs, onSubmit: settle }),
-        null,
-    );
-    if (!entered) return null;
-    for (const name of Object.keys(entered))
-        if (!shown.some(arg => arg.name === name)) throw new Error(`${definition.name} takes no argument ${name}`);
-    const kept = Object.fromEntries(Object.entries(values).filter(([name]) => !shown.some(arg => arg.name === name)));
-    return {
-        ...kept,
-        ...Object.fromEntries(
-            shown.filter(arg => entered[arg.name]?.trim()).map(arg => [arg.name, typed(arg, entered[arg.name])]),
-        ),
-    };
+    const changed = await fillForm(app, modals, definition.title, shown, opened, submit);
+    return changed && Object.fromEntries(Object.entries({ ...values, ...changed }).filter(([, value]) => value !== undefined));
 }
 
 /** Whether a person confirms a message; false when dismissed. */
@@ -210,13 +249,9 @@ export class ArgumentsModal extends Modal {
         buttons.createEl('button', { text: 'Cancel' }).onclick = () => this.close();
     }
     private submit(): void {
-        const missing = this.args.filter(arg => arg.required && !this.values[arg.name]?.trim()).map(arg => arg.name);
-        if (missing.length) {
-            new Notice(`Missing required arguments: ${missing.join(', ')}`);
-            return;
-        }
-        this.close();
-        this.options.onSubmit(this.values);
+        const problems = this.options.onSubmit(this.values);
+        if (problems.length) new Notice(problems.join('\n'));
+        else this.close();
     }
     onClose(): void {
         this.contentEl.empty();

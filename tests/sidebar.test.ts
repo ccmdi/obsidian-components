@@ -81,23 +81,28 @@ class FakeGrid {
 
 /** Modal classes standing in for the plugin's: each records what it opened with and is answered, or dismissed, by the test. */
 function fakeModals() {
-    const opened: { kind: string; args: any[]; answer(value?: unknown): void; dismiss(): void }[] = [];
-    const modal = (kind: string, callback: (args: any[]) => (value: unknown) => void) =>
+    const opened: { kind: string; args: any[]; answer(value?: unknown): unknown; dismiss(): void; closed: boolean }[] = [];
+    const modal = (kind: string, callback: (args: any[]) => (value: unknown) => unknown) =>
         class {
             constructor(...args: any[]) {
                 const self = this as any;
-                opened.push({
+                const record = {
                     kind,
                     args: args.slice(1),
-                    answer: value => {
-                        self.close();
-                        callback(args)(value);
+                    closed: false,
+                    answer: (value?: unknown) => {
+                        const problems = callback(args)(value);
+                        if (!(Array.isArray(problems) && problems.length)) self.close();
+                        return problems;
                     },
                     dismiss: () => self.close(),
-                });
+                };
+                opened.push(record);
+                self.record = record;
             }
             open() {}
             close() {
+                (this as any).record.closed = true;
                 (this as any).onClose();
             }
             onClose() {}
@@ -665,20 +670,30 @@ async function main() {
             /Plant needs rows, which the form cannot fill/,
         );
         const kept = commands.editArgs({ definition: bed, values: { rows: [1] } }, context) as Promise<unknown>;
-        dialogs.last().answer({ name: 'Ash' });
-        assert.deepEqual(await kept, { rows: [1], name: 'Ash' });
+        dialogs.last().answer({ name: 'Ash', soil: 'clay' });
+        assert.deepEqual(await kept, { rows: [1], name: 'Ash', soil: 'clay' });
         const cleared = commands.editArgs(
-            { definition: plant, values: { name: 'Fern', height: 3 } },
+            { definition: plant, values: { name: 'Fern', height: 3, soil: 'clay' } },
             context,
         ) as Promise<unknown>;
-        dialogs.last().answer({ name: 'Fern', height: '' });
-        assert.deepEqual(await cleared, { name: 'Fern' });
-        const wrong = commands.editArgs({ definition: plant, values: {} }, context) as Promise<unknown>;
-        dialogs.last().answer({ height: 'tall' });
-        await assert.rejects(wrong, /height requires a number, not tall/);
-        const stray = commands.editArgs({ definition: plant, values: {} }, context) as Promise<unknown>;
-        dialogs.last().answer({ colour: 'red' });
-        await assert.rejects(stray, /plant takes no argument colour/);
+        dialogs.last().answer({ name: 'Fern', height: '', soil: 'clay' });
+        assert.deepEqual(await cleared, { name: 'Fern', soil: 'clay' });
+        const wrong = commands.editArgs({ definition: plant, values: { height: 3 } }, context) as Promise<unknown>,
+            form = dialogs.last();
+        assert.deepEqual(
+            [form.answer({ height: 'tall', tall: 'yes', colour: 'red' }), form.closed],
+            [
+                [
+                    'There is no argument colour',
+                    'Missing required arguments: name, soil',
+                    'height requires a number, not tall',
+                    'tall requires true or false, not yes',
+                ],
+                false,
+            ],
+        );
+        assert.deepEqual([form.answer({ name: 'Ash', height: '3', soil: 'loam' }), form.closed], [[], true]);
+        assert.deepEqual(await wrong, { name: 'Ash', height: 3, soil: 'loam' });
         const left = commands.editArgs({ definition: plant, values: {} }, context) as Promise<unknown>;
         dialogs.last().dismiss();
         assert.equal(await left, null);

@@ -53,7 +53,7 @@ export default class ComponentsPlugin extends Plugin {
             id: 'open-component-sidebar',
             name: 'Open component in sidebar',
             callback: () => {
-                void chooseSidebar(this.app, composed);
+                chooseSidebar(this.app, composed).catch(error => new Notice((error as Error).message));
             },
         });
 
