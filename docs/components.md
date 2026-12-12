@@ -19,7 +19,7 @@ A block can hold several calls, plain HTML (`html:div`, `html:p`, ...) and text.
 
 Every function is called in braces. There are no list or record literals: write `array(a, b)` and `record("key", value)`.
 
-**Place component** (command palette) picks a component, asks for its arguments and puts its block at the cursor.
+**Place component** (command palette) picks a component, asks for its arguments and puts its block at the cursor. Right-click a block that's a single call for **Edit**, which changes its arguments in the same form and leaves the rest of the block as written.
 
 ## In the sidebar
 

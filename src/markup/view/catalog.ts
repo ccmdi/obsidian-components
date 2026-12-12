@@ -54,9 +54,9 @@ export function catalogOf(registry: Registry): CatalogEntry[] {
         .sort((a, b) => a.title.localeCompare(b.title) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 
-/** The entry of the definition a call by `name` reaches, if one is registered. */
-export function catalogEntry(registry: Registry, name: string): CatalogEntry | undefined {
-    const id = registry.find(name, {});
+/** The entry of the definition a call by `name` reaches through a source's imports, if one is registered. */
+export function catalogEntry(registry: Registry, name: string, imports: Record<string, string> = {}): CatalogEntry | undefined {
+    const id = registry.find(name, imports);
     return id === undefined ? undefined : entry(registry, registry.definitions.get(id)!);
 }
 

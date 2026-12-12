@@ -6,6 +6,7 @@ import { registerFeedView, disposeAllFeeds } from './markup/adapters/obsidian/ba
 import { checkSources, reportCheck, vaultSources } from './markup/adapters/obsidian/check';
 import { ComposedHost, fenced } from './markup/adapters/obsidian/composed-host';
 import { ArgumentsModal, chooseCall, ConfirmationModal, PickModal } from './markup/adapters/obsidian/dialogs';
+import { editBlocks } from './markup/adapters/obsidian/edit';
 import { scriptHost } from './markup/adapters/obsidian/script-host';
 import { uiStyles } from './markup/adapters/obsidian/script-helpers';
 import {
@@ -46,6 +47,7 @@ export default class ComponentsPlugin extends Plugin {
             check: async sources => checkSources(composed, sources ?? (await vaultSources(this.app, composed))),
         };
         registerFeedView(this);
+        editBlocks(this, composed);
         this.addSettingTab(new ComponentsSettingTab(this.app, this));
 
         this.registerView(MARKUP_SIDEBAR_VIEW, leaf => new MarkupSidebarView(leaf, composed));

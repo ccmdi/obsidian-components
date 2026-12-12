@@ -80,6 +80,7 @@ export class ItemView {
         this.contentEl = leaf.contentEl;
     }
     async setState(_state: unknown, _result: unknown): Promise<void> {}
+    onPaneMenu(_menu: unknown, _source: string): void {}
 }
 
 export function normalizePath(path: string): string {

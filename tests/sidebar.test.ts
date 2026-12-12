@@ -13,6 +13,7 @@ import { installPackage } from '../src/markup/package';
 import { values } from '../src/markup/standard/values';
 import { ComposedHost, fenced } from '../src/markup/adapters/obsidian/composed-host';
 import { MarkupSidebarView } from '../src/markup/adapters/obsidian/sidebar';
+import { callEdit, rewriteBlock } from '../src/markup/adapters/obsidian/edit';
 import { chooseCall, dialogCommands, Modals } from '../src/markup/adapters/obsidian/dialogs';
 import { MarkdownRenderChild, TFile } from './mocks/obsidian';
 import { builtins } from './builtins';
@@ -740,6 +741,84 @@ async function main() {
         const bare = chooseCall({} as any, dialogs.modals, 'Place Component', catalog, 'Insert Code Block');
         dialogs.last().answer(catalog[2]);
         assert.equal(await bare, '<sprout/>');
+    });
+
+    await test("a source whose root is one call has that call's arguments edited in the form, only the attributes changed rewritten in place", async () => {
+        const h = await hosting();
+        try {
+            const edit = (text: string) =>
+                callEdit(h.app, h.dialogs.modals, h.host.runtime.registry, { path: 'Beds/Moss.md', text });
+            const text = '<plant\n  name="Fern"   height={fm.height + 1}\n  tall={false}>\n <!-- kept -->\n</plant>';
+            const plant = edit(text)!;
+            const edited = plant.edit();
+            assert.deepEqual(
+                [plant.title, h.dialogs.last().args[0], h.dialogs.last().args[2].initialArgs],
+                ['plant', 'plant', { name: 'Fern', height: '{fm.height + 1}', tall: 'false' }],
+            );
+            h.dialogs.last().answer({ name: 'Oak {x}', height: '{fm.height + 1}', tall: '' });
+            assert.equal(
+                await edited,
+                '<plant\n  name="Oak &#123;x&#125;"   height={fm.height + 1}>\n <!-- kept -->\n</plant>',
+            );
+            const kept = plant.edit();
+            h.dialogs.last().answer({ name: 'Fern', height: '{fm.height + 1}', tall: 'false' });
+            assert.equal(await kept, text);
+            const wrong = plant.edit(),
+                form = h.dialogs.last();
+            assert.deepEqual(form.answer({ name: 'Fern', height: '{fm.height}' }), ['height requires a number, not {fm.height}']);
+            form.dismiss();
+            assert.equal(await wrong, null);
+            assert.deepEqual(
+                ['<plant/><sprout/>', '<html:p/>', '<sprout/>', '<plant', '<Import name="p" from="vault/plant"/>\n<p/>'].map(
+                    source => edit(source)?.title,
+                ),
+                [undefined, undefined, undefined, undefined, 'plant'],
+            );
+            const note = 'intro\n```component\n<plant/>\n```\noutro';
+            assert.equal(
+                rewriteBlock(note, { lineStart: 1, lineEnd: 3 }, '<plant/>', '<plant name="Oak"/>'),
+                'intro\n```component\n<plant name="Oak"/>\n```\noutro',
+            );
+            assert.throws(
+                () => rewriteBlock(note, { lineStart: 1, lineEnd: 3 }, '<sprout/>', '<plant/>'),
+                /The block changed while it was being edited/,
+            );
+            const views: unknown[] = [],
+                items: { title: string; icon: string; click(): void }[] = [];
+            const { el, doc } = blockElement(),
+                view = new MarkupSidebarView(
+                    { app: h.app, contentEl: el, setViewState: async (state: unknown) => views.push(state) } as any,
+                    h.host,
+                );
+            await view.setState({ source: '<plant name="Fern"/>', state: 3 }, {} as any);
+            const menu = {
+                addItem(build: (item: any) => void) {
+                    const item: any = {
+                        setTitle: (title: string) => ((item.title = title), item),
+                        setIcon: (icon: string) => ((item.icon = icon), item),
+                        onClick: (click: () => void) => ((item.click = click), item),
+                    };
+                    build(item);
+                    items.push(item);
+                },
+            };
+            view.onPaneMenu(menu as any, 'more-options');
+            assert.deepEqual(
+                items.map(item => [item.title, item.icon]),
+                [['Edit component arguments', 'settings']],
+            );
+            const saves = h.state.saves;
+            items[0].click();
+            h.dialogs.last().answer({ name: 'Oak' });
+            await settle();
+            assert.deepEqual(
+                [views, h.state.saves],
+                [[{ type: 'component-markup-sidebar', state: { source: '<plant name="Oak"/>', state: 3 } }], saves + 1],
+            );
+            void doc;
+        } finally {
+            h.dispose();
+        }
     });
 
     await test('a widget space draws its DOM, its widgets kept as plain data in the sidebar state: added, edited, removed and reordered with stable ids', async () => {

@@ -20,6 +20,11 @@ const keepControlPresses = (event: Event) => {
 /** A source as the component block that holds it. */
 export const fenced = (source: string) => `\`\`\`${fence}\n${source}\n\`\`\``;
 
+/** A note block as hosted: its note, the text it rendered, and its fence's lines in the note as Obsidian reports them now. */
+export interface NoteBlock extends Source {
+    section(): { lineStart: number; lineEnd: number } | null;
+}
+
 /** What the plugin lends the host from its own side: the grid library, the modal classes the dialogs open, and what a script runs with. */
 export interface Libraries {
     Grid: typeof Muuri;
@@ -29,6 +34,7 @@ export interface Libraries {
 
 export class ComposedHost {
     readonly runtime: ComposedRuntime;
+    readonly blocks = new WeakMap<Element, NoteBlock>();
     private registrations = new Map<string, { text: string; off: () => void }>();
     private loaded: { folder: string; done: Promise<void> } | undefined;
     constructor(
@@ -51,6 +57,7 @@ export class ComposedHost {
             child.register(() => owner.dispose());
             for (const type of pressEvents) child.registerDomEvent(el, type, keepControlPresses);
             ctx.addChild(child);
+            this.blocks.set(el, { path: ctx.sourcePath, text, section: () => ctx.getSectionInfo(el) });
             return this.host(
                 { path: ctx.sourcePath, text, lineOffset: (ctx.getSectionInfo(el)?.lineStart ?? -1) + 1 },
                 el,

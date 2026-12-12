@@ -1,10 +1,11 @@
-import { App, ItemView, ViewStateResult, WorkspaceLeaf } from 'obsidian';
+import { App, ItemView, Menu, Notice, ViewStateResult, WorkspaceLeaf } from 'obsidian';
 import { compile } from '../../authoring/compile';
 import { Cell, Patch } from '../../kernel/cell';
 import { Lifetime } from '../../kernel/lifetime';
 import { CatalogEntry, catalogEntry, catalogOf } from '../../view/catalog';
 import { ComposedHost, soleCall } from './composed-host';
 import { chooseCall } from './dialogs';
+import { callEdit } from './edit';
 
 export const MARKUP_SIDEBAR_VIEW = 'component-markup-sidebar';
 /** What a sidebar keeps in its leaf's view state: the markup it hosts, and the state that markup keeps as `host.state`. */
@@ -45,6 +46,34 @@ export class MarkupSidebarView extends ItemView {
     }
     getIcon(): string {
         return this.entry?.icon ?? 'puzzle';
+    }
+    onPaneMenu(menu: Menu, source: string): void {
+        const edit =
+            this.source &&
+            callEdit(this.app, this.composed.libraries.modals, this.composed.runtime.registry, {
+                path: MARKUP_SIDEBAR_VIEW,
+                text: this.source,
+            });
+        if (edit)
+            menu.addItem(item =>
+                item
+                    .setTitle('Edit component arguments')
+                    .setIcon('settings')
+                    .onClick(() =>
+                        edit
+                            .edit()
+                            .then(async source => {
+                                if (source === null) return;
+                                await this.leaf.setViewState({
+                                    type: MARKUP_SIDEBAR_VIEW,
+                                    state: { source, state: this.state.value },
+                                });
+                                this.app.workspace.requestSaveLayout();
+                            })
+                            .catch(error => new Notice((error as Error).message)),
+                    ),
+            );
+        super.onPaneMenu(menu, source);
     }
     getState(): Record<string, unknown> {
         return { source: this.source ?? '', state: this.state.value };

@@ -7,7 +7,7 @@ export interface AttributeEdit {
     name: string;
     value: string | null;
 }
-/** Edits value spans only. A null edit deletes; a quoted empty string stays empty. */
+/** Edits value spans only. A null edit deletes the attribute with the whitespace before it; a quoted empty string stays empty. */
 export function patchAttributes(source: Source, nodeId: number, edits: AttributeEdit[]): string {
     const document = parseMarkup(source),
         node = findElement(document, nodeId);
@@ -38,7 +38,13 @@ export function patchAttributes(source: Source, nodeId: number, edits: Attribute
         const attribute = node.attributes.find(a => a.name === edit.name);
         if (attribute)
             changes.push(
-                edit.value === null ? { ...attribute.span, value: '' } : { ...attribute.value.span, value: edit.value },
+                edit.value === null
+                    ? {
+                          start: source.text.slice(0, attribute.span.start).trimEnd().length,
+                          end: attribute.span.end,
+                          value: '',
+                      }
+                    : { ...attribute.value.span, value: edit.value },
             );
         else if (edit.value !== null) insert += ` ${edit.name}=${edit.value}`;
     }
