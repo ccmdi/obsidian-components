@@ -252,7 +252,6 @@ export function widgetGrid(app: App, Grid: typeof Muuri): NodeDriver {
                                 cell.setAttribute('class', 'widget-skeleton');
                                 skeleton.append(cell);
                             }
-                            grid.setAttribute('data-initial-load-complete', 'true');
                         }
                         sync();
                     },

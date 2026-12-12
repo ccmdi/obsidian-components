@@ -452,7 +452,6 @@ async function main() {
                 slots: [0, 0, 200, 0, 0, 58],
                 styles: { height: '116px' },
             });
-            assert.equal(gridEl.getAttribute('data-initial-load-complete'), 'true');
             assert.equal(byClass(el, 'widget-skeleton').length, 3);
             const container = byClass(el, 'widget-space-container')[0],
                 skeleton = byClass(el, 'widget-space-skeleton')[0];
@@ -655,7 +654,7 @@ async function main() {
                 '<div class="widget-space-skeleton"><div class="widget-skeleton"></div><div class="widget-skeleton"></div><div class="widget-skeleton"></div></div>';
             assert.equal(
                 el.innerHTML,
-                `<div class="widget-space-container"><div class="widget-space-grid initial-load-done transitions-enabled" data-initial-load-complete="true">${item('w1', '<p class="plant">Fern 3</p>', 'plant')}${missing}</div>${skeleton}</div>`,
+                `<div class="widget-space-container"><div class="widget-space-grid initial-load-done transitions-enabled">${item('w1', '<p class="plant">Fern 3</p>', 'plant')}${missing}</div>${skeleton}</div>`,
             );
             assert.deepEqual(
                 [
