@@ -1,12 +1,12 @@
 <Component name="property-status" title="Property Status" icon="bar-chart-2" description="Display status/statistics of a frontmatter property (count, dates, sums)">
- <Arg name="property" type="string" required={true}/>
- <Arg name="mode" type="string" default="both"/>
- <Arg name="dateFormat" type="string" default="MMM D, YYYY"/>
- <Arg name="countLabel" type="string" default="entries"/>
- <Arg name="singularLabel" type="string" default=""/>
- <Arg name="latestLabel" type="string" default="Last updated"/>
- <Arg name="emptyText" type="string" default="No data"/>
- <Arg name="emptyLatestText" type="string" default="never"/>
+ <Arg name="property" description="The property name to display" type="string" required={true}/>
+ <Arg name="mode" description="Display mode: count, latest, oldest, both, sum, average, value" type="string" default="both"/>
+ <Arg name="dateFormat" description="Date format (moment.js format string)" type="string" default="MMM D, YYYY"/>
+ <Arg name="countLabel" description="Label for count (plural form)" type="string" default="entries"/>
+ <Arg name="singularLabel" description="Singular form of count label (auto-derived if not set)" type="string" default=""/>
+ <Arg name="latestLabel" description="Label prefix for date display" type="string" default="Last updated"/>
+ <Arg name="emptyText" description="Text to show when property is empty or missing" type="string" default="No data"/>
+ <Arg name="emptyLatestText" description="Text to show when no valid dates found" type="string" default="never"/>
  <Let name="valid" value={args.mode == "" || args.mode == "count" || args.mode == "latest" || args.mode == "oldest" || args.mode == "both" || args.mode == "sum" || args.mode == "average" || args.mode == "value"}/>
  <Let name="error" value={if(args.property == "", "Error: 'property' argument is required",
   if(!valid, "Error: Invalid mode '" + args.mode + "'. Valid modes: count, latest, oldest, both, sum, average, value", ""))}/>

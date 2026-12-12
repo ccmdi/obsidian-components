@@ -1,11 +1,11 @@
 <Component name="progress-bar" title="Progress Bar" icon="bar-chart-2" description="Display a progress bar with percentage.">
- <Arg name="progress" type="number" default={0}/>
- <Arg name="height" type="number" default={30}/>
- <Arg name="backgroundColor" type="string" default="#363636"/>
- <Arg name="barColor" type="string" default="var(--color-accent)"/>
- <Arg name="textColor" type="string" default="white"/>
- <Arg name="borderRadius" type="number" default={5}/>
- <Arg name="showLabel" type="boolean" default={true}/>
+ <Arg name="progress" description="Progress value (0-100)" type="number" default={0}/>
+ <Arg name="height" description="Height of the progress bar in pixels" type="number" default={30}/>
+ <Arg name="backgroundColor" description="Background color of the progress bar" type="string" default="#363636"/>
+ <Arg name="barColor" description="Color of the progress fill (CSS class or color)" type="string" default="var(--color-accent)"/>
+ <Arg name="textColor" description="Color of the percentage text" type="string" default="white"/>
+ <Arg name="borderRadius" description="Border radius in pixels" type="number" default={5}/>
+ <Arg name="showLabel" description="Whether to show the percentage label" type="boolean" default={true}/>
  <Let name="progress" value={max(0, min(100, args.progress))}/>
  <html:div class="progress-bar-container" css:--pb-height={px(args.height)} css:--pb-bg-color={args.backgroundColor} css:--pb-bar-color={args.barColor} css:--pb-text-color={args.textColor} css:--pb-border-radius={px(args.borderRadius)}>
   <html:div class="progress-bar-fill" css:width={percent(progress)}/>

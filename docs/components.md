@@ -52,7 +52,7 @@ The building blocks:
 
 | | |
 |---|---|
-| `<Arg name type default required/>` | an argument. Types: `string`, `number`, `boolean`, `record`, `list`, `any`, `view` (markup passed in), `action` |
+| `<Arg name type default required description/>` | an argument, its description the help the arguments form shows. Types: `string`, `number`, `boolean`, `record`, `list`, `any`, `view` (markup passed in), `action` |
 | `<Let name value={...}/>` | a name for a value |
 | `<Read name from="..." .../>` | a live read, such as `obsidian/rows` (a query's notes), `obsidian/clock` or `obsidian/propertyLocation` |
 | `<State name initial={...}>...</State>` | a value kept while the block is shown |

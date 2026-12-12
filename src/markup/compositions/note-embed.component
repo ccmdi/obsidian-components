@@ -1,5 +1,5 @@
 <Component name="note-embed" title="Note Embed" icon="file-text" description="Embed another note using Obsidian's native rendering">
- <Arg name="target" type="string" required={true}/>
+ <Arg name="target" description="Target note name or path, optionally with a heading: &quot;Note#Heading&quot; embeds just that section" type="string" required={true}/>
  <Read name="link" from="obsidian/noteLink" target={args.target}/>
  <Choose when={link.path == null}>
   <html:div class="note-embed-error">{"Note not found: " + link.name}</html:div>

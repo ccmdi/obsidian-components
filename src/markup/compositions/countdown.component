@@ -1,7 +1,7 @@
 <Component name="countdown" title="Event Countdown" icon="timer" description="Display countdown to a specific date/event">
- <Arg name="date" type="string" required={true}/>
- <Arg name="name" type="string" default=""/>
- <Arg name="showTime" type="boolean" default={false}/>
+ <Arg name="date" description="Target date (YYYY-MM-DD or any format moment.js understands)" type="string" required={true}/>
+ <Arg name="name" description="Name of the event (optional)" type="string" default=""/>
+ <Arg name="showTime" description="Show hours/minutes/seconds in addition to days" type="boolean" default={false}/>
  <Let name="target" value={obsidian:timestamp(args.date)}/>
  <Choose when={target == null}>
   <html:div class="countdown-error">Invalid date format</html:div>

@@ -52,12 +52,16 @@ export type ArgType = 'string' | 'number' | 'boolean' | 'record' | 'list' | 'act
 /** Where a State's value lives: a cell of the block, from its initial value; or a Location, given the initial value once while it is empty. */
 export type StateHome = { kind: 'cell'; initial: Value } | { kind: 'location'; handle: Value; initial?: Value };
 export type ArgDefault = { kind: 'value'; value: Value } | { kind: 'view' | 'action'; body: Term[] };
-/** `params` are what a view Arg's Slot passes to its content, declared once here and read by name in the caller's template. */
+/**
+ * `params` are what a view Arg's Slot passes to its content, declared once here and read by name in the caller's template; `description` is the help
+ * the arguments form shows under its field.
+ */
 export interface Arg {
     type: string;
     required: boolean;
     default?: ArgDefault;
     params: Record<string, string>;
+    description?: string;
 }
 /**
  * What a person sees of a definition: `title` and `icon` name it in pickers and sidebar tabs, `description` is the line a picker shows under it. A

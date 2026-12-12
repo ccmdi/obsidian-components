@@ -1,14 +1,14 @@
 <Component name="launcher" title="Launcher" icon="rocket" description="Launch targets as an icon grid with hover flyouts, or a chip row - sourced from bookmark groups or a note query">
- <Arg name="groups" type="string" default=""/>
- <Arg name="query" type="string" default=""/>
- <Arg name="icons" type="string" default=""/>
- <Arg name="variant" type="string" default="grid"/>
- <Arg name="columns" type="number"/>
- <Arg name="showLabels" type="boolean" default={false}/>
- <Arg name="flyoutLimit" type="number" default={12}/>
- <Arg name="trigger" type="string" default="hover"/>
- <Arg name="badges" type="record" default={record()}/>
- <Arg name="rowBadges" type="record" default={record()}/>
+ <Arg name="groups" description="Comma-separated bookmark group titles to show (default: all top-level groups)" type="string" default=""/>
+ <Arg name="query" description="Bases filter as the source instead of bookmarks; renders as chips sorted by recency" type="string" default=""/>
+ <Arg name="icons" description="Icon per group, e.g. &quot;Views:telescope,Ideas:lightbulb&quot; (lucide names)" type="string" default=""/>
+ <Arg name="variant" description="grid (icon tiles with flyouts) or chips (inline entries of the groups)" type="string" default="grid"/>
+ <Arg name="columns" description="Fixed column count for grid (default: fit contents)" type="number"/>
+ <Arg name="showLabels" description="Show group titles under grid tiles" type="boolean" default={false}/>
+ <Arg name="flyoutLimit" description="Max entries per flyout before scrolling" type="number" default={12}/>
+ <Arg name="trigger" description="Flyout trigger: hover or click" type="string" default="hover"/>
+ <Arg name="badges" description="JSON mapping of group title to a Bases query (&quot;Path.base#View&quot; or an inline filter expression, optionally &quot;WHERE <cond>&quot; (openTasks or any Bases property compared to a number or quoted string, joined with AND/OR) and/or &quot;SUM openTasks&quot;); the aggregate renders as a live corner pill on the tile, hover lists the contributors" type="record" default={record()}/>
+ <Arg name="rowBadges" description="JSON mapping of a bookmarked note path to a Bases query (&quot;self&quot; scopes it to that note); the aggregate renders on that flyout row, and tiles without an explicit badge sum their rows" type="record" default={record()}/>
  <html:div class="launcher-container">
   <Choose when={args.query != ""}>
    <Read name="rows" from="obsidian/rows" query={args.query}/>

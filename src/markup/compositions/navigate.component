@@ -1,10 +1,10 @@
 <Component name="navigate" title="Navigate" icon="arrow-left-right" description="Navigate periodic notes">
- <Arg name="folder" type="string" default=""/>
- <Arg name="date" type="string" default=""/>
- <Arg name="template" type="string" default=""/>
- <Arg name="dateFormat" type="string" default="YYYY-MM-DD"/>
- <Arg name="previous" type="string" default=""/>
- <Arg name="next" type="string" default=""/>
+ <Arg name="folder" description="Folder to navigate. If unset, uses the current note's folder." type="string" default=""/>
+ <Arg name="date" description="Base date for navigation (YYYY-MM-DD). Yesterday/tomorrow are calculated relative to this." type="string" default=""/>
+ <Arg name="template" description="Template to use" type="string" default=""/>
+ <Arg name="dateFormat" description="Date format for button labels" type="string" default="YYYY-MM-DD"/>
+ <Arg name="previous" description="Override target for the previous/yesterday button" type="string" default=""/>
+ <Arg name="next" description="Override target for the next/tomorrow button" type="string" default=""/>
  <Read name="today" from="obsidian/clock" interval={86400000}/>
  <Let name="day" value={isoDate(args.date) || isoDate(basename(host.path)) || isoDate(today)}/>
  <Let name="yesterday" value={addDays(day, -1)}/>

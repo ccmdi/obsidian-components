@@ -3,12 +3,16 @@ import { Resource, Sink } from '../kernel/resources';
 import { Definition, Value } from '../authoring/terms';
 import { Registry } from './registry';
 
-/** An argument as plain data: its type, whether a call must give it (required, and no preset binds it), and its default when that is a constant. */
+/**
+ * An argument as plain data: its type, whether a call must give it (required, and no preset binds it), its default when that is a constant, and its
+ * description.
+ */
 export interface CatalogArg {
     name: string;
     type: string;
     required: boolean;
     default?: unknown;
+    description?: string;
 }
 /** Whether a form asks a person for an argument as text: one of a plain type, or an `any` one a call must give, which takes the text as it is. */
 export const writable = (arg: CatalogArg) =>
@@ -74,6 +78,7 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
             type: arg.type,
             required: arg.required && !binding,
             ...(fixed ? { default: fixed.value } : {}),
+            ...(arg.description ? { description: arg.description } : {}),
         };
     });
     const name = registry.find(bare, {}) === definition.id ? bare : `${namespace}:${bare}`;

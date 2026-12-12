@@ -1,21 +1,21 @@
 <Component name="reminders" title="Reminders" icon="bell" description="Display incomplete tasks from matched notes, flat or tiered by disclosure depth">
- <Arg name="query" type="string" default=""/>
- <Arg name="data" type="any"/>
+ <Arg name="query" description="Bases filter for the notes to read tasks from. In tiered mode this only scopes auto-refresh." type="string" default=""/>
+ <Arg name="data" description="Stored rows to show as task groups instead of a query, e.g. file.projects: [&#123;&quot;name&quot;,&quot;path&quot;,&quot;tasks&quot;:[&#123;&quot;text&quot;,&quot;done&quot;,&quot;indent&quot;&#125;],&quot;collapsed&quot;&#125;]. Ticks and collapse write back to the row." type="any"/>
  <Arg name="property" type="string" default=""/>
- <Arg name="subtitle" type="string" default=""/>
- <Arg name="badge" type="string" default=""/>
- <Arg name="badgeScale" type="number"/>
- <Arg name="progress" type="string" default=""/>
- <Arg name="progressIf" type="string" default=""/>
- <Arg name="groups" type="list"/>
- <Arg name="title" type="string" default="Reminders"/>
- <Arg name="monthsBack" type="number" default={6}/>
- <Arg name="showAges" type="boolean" default={false}/>
- <Arg name="colorAges" type="boolean" default={false}/>
- <Arg name="showCount" type="boolean" default={true}/>
- <Arg name="sort" type="string" default="age"/>
- <Arg name="showHeader" type="boolean" default={true}/>
- <Arg name="limit" type="number"/>
+ <Arg name="subtitle" description="Line of text under the header" type="string" default=""/>
+ <Arg name="badge" description="Row property shown as a pill on each stored-row group" type="string" default=""/>
+ <Arg name="badgeScale" description="Top of the badge scale; tints the badge by value" type="number"/>
+ <Arg name="progress" description="Row property (0-100) shown as a meter on each stored-row group" type="string" default=""/>
+ <Arg name="progressIf" description="Row property that must be truthy for the meter to show" type="string" default=""/>
+ <Arg name="groups" description="JSON array of tiers: [&#123;&quot;label&quot;,&quot;query&quot;,&quot;groupBy&quot;:&quot;note|heading&quot;,&quot;open&quot;:&quot;tasks|groups|none&quot;,&quot;latest&quot;:bool,&quot;section&quot;,&quot;note&quot;,&quot;template&quot;,&quot;noteSort&quot;,&quot;badge&quot;,&quot;badgeScale&quot;,&quot;progress&quot;,&quot;progressIf&quot;,&quot;limit&quot;&#125;]" type="list"/>
+ <Arg name="title" description="Header title" type="string" default="Reminders"/>
+ <Arg name="monthsBack" description="Months back to look for tasks (by file modification time)" type="number" default={6}/>
+ <Arg name="showAges" description="Show task ages" type="boolean" default={false}/>
+ <Arg name="colorAges" description="Color task ages" type="boolean" default={false}/>
+ <Arg name="showCount" description="Show total task count" type="boolean" default={true}/>
+ <Arg name="sort" description="Sort tasks by arbitrary property (e.g. &quot;age&quot;, &quot;ctime&quot;, &quot;mtime&quot;, &quot;date&quot;, &quot;text&quot;, &quot;note.frontmatter.property&quot;, &quot;note.stat.mtime&quot;, etc.)" type="string" default="age"/>
+ <Arg name="showHeader" description="Show header" type="boolean" default={true}/>
+ <Arg name="limit" description="Maximum number of items to show" type="number"/>
  <Choose when={args.data != null || args.property != ""}>
   <reminders-rows rows={list(args.data)} property={args.property} title={args.title} showHeader={args.showHeader} subtitle={args.subtitle}
    badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/>

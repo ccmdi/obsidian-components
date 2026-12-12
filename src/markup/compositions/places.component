@@ -1,12 +1,12 @@
 <Component name="places" title="Places" icon="map" description="Display visited places statistics from a folder or frontmatter data">
- <Arg name="source" type="any" required={true}/>
- <Arg name="showFlags" type="boolean" default={true}/>
- <Arg name="showStateTable" type="boolean" default={false}/>
- <Arg name="countryField" type="string" default="place.country"/>
- <Arg name="stateField" type="string" default="place.state"/>
- <Arg name="localityField" type="string" default="place.locality"/>
- <Arg name="scoreField" type="string" default="score"/>
- <Arg name="excludeTag" type="string" default=""/>
+ <Arg name="source" description="Folder path to find places, or a Bases query" type="any" required={true}/>
+ <Arg name="showFlags" description="Show country flags next to country names" type="boolean" default={true}/>
+ <Arg name="showStateTable" description="Show state scores table with statistics" type="boolean" default={false}/>
+ <Arg name="countryField" description="Frontmatter field path for country (e.g., place.country)" type="string" default="place.country"/>
+ <Arg name="stateField" description="Frontmatter field path for state (e.g., place.state)" type="string" default="place.state"/>
+ <Arg name="localityField" description="Frontmatter field path for locality/town (e.g., place.locality)" type="string" default="place.locality"/>
+ <Arg name="scoreField" description="Frontmatter field path for score (e.g., score)" type="string" default="score"/>
+ <Arg name="excludeTag" description="Tag to exclude from results" type="string" default=""/>
  <Choose when={typeOf(args.source) == "list"}>
   <places-view places={select(args.source, record("country", array(args.countryField, "country"), "state", array(args.stateField, "state"),
    "locality", array(args.localityField, "locality"), "score", array(args.scoreField, "score")))} flags={args.showFlags} table={args.showStateTable}/>

@@ -1,13 +1,13 @@
 <Component name="clock" title="Clock" icon="clock" description="A digital, analog, binary or matrix clock">
- <Arg name="type" type="string" default="digital"/>
- <Arg name="format" type="string" default="12"/>
- <Arg name="timezone" type="string"/>
- <Arg name="size" type="number" default={200}/>
- <Arg name="showSeconds" type="boolean" default={true}/>
- <Arg name="showDate" type="boolean" default={false}/>
- <Arg name="background" type="string" default="var(--background-primary)"/>
- <Arg name="background-color" type="string" default="var(--background-primary)"/>
- <Arg name="border" type="string" default="2px solid var(--text-normal)"/>
+ <Arg name="type" description="Type of clock (digital, analog, binary, matrix)" type="string" default="digital"/>
+ <Arg name="format" description="Format of clock (12 or 24 hour)" type="string" default="12"/>
+ <Arg name="timezone" description="Timezone of clock" type="string"/>
+ <Arg name="size" description="Size of clock" type="number" default={200}/>
+ <Arg name="showSeconds" description="Show seconds" type="boolean" default={true}/>
+ <Arg name="showDate" description="Show date" type="boolean" default={false}/>
+ <Arg name="background" description="Background color of clock" type="string" default="var(--background-primary)"/>
+ <Arg name="background-color" description="Background color of clock" type="string" default="var(--background-primary)"/>
+ <Arg name="border" description="Border color of clock" type="string" default="2px solid var(--text-normal)"/>
  <Read name="now" from="obsidian/clock" interval={1000}/>
  <Let name="time" value={timeParts(now, args.timezone)}/>
  <Let name="twelve" value={args.format == "12"}/>

@@ -437,7 +437,10 @@ export function compile(source: Source): Program {
                 const required = flag(child, 'required');
                 const parameters = child.attributes.filter(a => a.name.startsWith('let:'));
                 for (const attr of child.attributes)
-                    if (!['name', 'type', 'required', 'default'].includes(attr.name) && !attr.name.startsWith('let:'))
+                    if (
+                        !['name', 'type', 'required', 'default', 'description'].includes(attr.name) &&
+                        !attr.name.startsWith('let:')
+                    )
                         fail(child, `Unexpected ${attr.name} on Arg`);
                 for (const param of parameters)
                     if (
@@ -455,6 +458,7 @@ export function compile(source: Source): Program {
                     type,
                     required,
                     params: Object.fromEntries(parameters.map(a => [a.name.slice(4), a.value.text])),
+                    ...(attrs.description ? { description: literal(child, 'description') } : {}),
                     default:
                         !child.selfClosing && closure
                             ? { kind: type as 'view' | 'action', body: lower(child.children) }

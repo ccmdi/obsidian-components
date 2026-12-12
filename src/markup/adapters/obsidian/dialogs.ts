@@ -167,7 +167,10 @@ function sentence(name: string): string {
         .join(' ');
 }
 
-/** The arguments form: a text field per argument, its default as the placeholder and a mark on a required one, submitted with Enter or its button. */
+/**
+ * The arguments form: a text field per argument, its default as the placeholder, its description under its name and a mark on a required one, submitted
+ * with Enter or its button.
+ */
 export class ArgumentsModal extends Modal {
     private values: Record<string, string>;
     constructor(
@@ -198,6 +201,7 @@ export class ArgumentsModal extends Modal {
                     });
                 suggestFor(this.app, arg.name, text.inputEl);
             });
+            if (arg.description) setting.setDesc(arg.description);
             if (arg.required) setting.nameEl.createSpan({ text: ' *', cls: 'mod-warning' });
         }
         if (!this.args.length) form.createEl('p', { text: 'This component has no configurable arguments.' });

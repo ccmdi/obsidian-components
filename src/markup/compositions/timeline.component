@@ -1,11 +1,11 @@
 <Component name="timeline" title="Timeline" icon="gantt-chart" description="Display a timeline of periodic notes (e.g. daily notes)">
- <Arg name="query" type="string" default=""/>
- <Arg name="limit" type="number"/>
- <Arg name="journalSection" type="string" default="## Journal"/>
- <Arg name="taskSection" type="string" default=""/>
- <Arg name="dateFormat" type="string" default=""/>
- <Arg name="showTasks" type="boolean" default={true}/>
- <Arg name="showJournalDropdown" type="boolean" default={true}/>
+ <Arg name="query" description="Bases filter for the periodic notes. Defaults to the current note's folder" type="string" default=""/>
+ <Arg name="limit" description="Maximum number of items to show" type="number"/>
+ <Arg name="journalSection" description="Section header to look for journal content" type="string" default="## Journal"/>
+ <Arg name="taskSection" description="Section header for tasks. If not set, searches entire note for tasks" type="string" default=""/>
+ <Arg name="dateFormat" description="Date display format (e.g., &quot;MMM DD&quot;, &quot;dddd&quot;). Leave empty for raw filename" type="string" default=""/>
+ <Arg name="showTasks" description="Display completed tasks for each day" type="boolean" default={true}/>
+ <Arg name="showJournalDropdown" description="Show expandable journal content with dropdown" type="boolean" default={true}/>
  <Arg name="content" type="view" let:day="record"/>
  <Read name="notes" from="obsidian/rows" query={args.query || "file.inFolder(" + json(dirname(host.path)) + ")"}/>
  <Let name="dailyNote" value="(^|/)\d\d\d\d-\d\d-\d\d\.md$"/>

@@ -1,9 +1,9 @@
 <Component name="property-button" title="Property Button" icon="plus-circle" description="Add or modify frontmatter properties">
- <Arg name="property" type="string" required={true}/>
- <Arg name="action" type="string" default="push"/>
- <Arg name="value" type="string" default=""/>
- <Arg name="buttonText" type="string" default="Add property"/>
- <Arg name="increment" type="number" default={1}/>
+ <Arg name="property" description="The property name to modify" type="string" required={true}/>
+ <Arg name="action" description="Action type: push, pushUnique, increment, set, toggle" type="string" default="push"/>
+ <Arg name="value" description="Value to add or set (required for push, pushUnique, set). Supports: __TODAY__, __YESTERDAY__, __TOMORROW__, __NOW__, __TIME__, __TIMESTAMP__" type="string" default=""/>
+ <Arg name="buttonText" description="Text to display on the button" type="string" default="Add property"/>
+ <Arg name="increment" description="Amount to increment by (for increment action)" type="number" default={1}/>
  <Let name="valid" value={args.action == "push" || args.action == "pushUnique" || args.action == "increment" || args.action == "set" || args.action == "toggle"}/>
  <Let name="error" value={if(args.property == "", "Error: 'property' argument is required",
   if(!valid, "Error: Invalid action '" + args.action + "'. Valid actions: push, pushUnique, increment, set, toggle",

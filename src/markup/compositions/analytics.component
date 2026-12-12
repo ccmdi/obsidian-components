@@ -1,8 +1,8 @@
 <Component name="analytics" title="Vault Analytics" icon="bar-chart-2" description="Display comprehensive vault analytics and insights">
- <Arg name="searchFolder" type="string" default=""/>
- <Arg name="colors" type="string" default="colorful"/>
- <Arg name="showTitle" type="boolean" default={true}/>
- <Arg name="showInlineList" type="boolean" default={true}/>
+ <Arg name="searchFolder" description="Folder to analyze (leave empty for entire vault)" type="string" default=""/>
+ <Arg name="colors" description="Color scheme: &quot;colorful&quot;, &quot;accent&quot; (all accent color), or &quot;false&quot; (no colors)" type="string" default="colorful"/>
+ <Arg name="showTitle" description="Show the &quot;Vault Analytics&quot; title" type="boolean" default={true}/>
+ <Arg name="showInlineList" description="Show the additional section at the bottom including authorities, hubs, bridges, etc." type="boolean" default={true}/>
  <Read name="stats" from="obsidian/linkStats" folder={args.searchFolder}/>
  <Let name="pages" value={stats.totalPages}/>
  <Let name="internal" value={fixed(if(pages > 0, stats.totalInternalLinks / pages, 0), 1)}/>

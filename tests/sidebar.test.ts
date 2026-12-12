@@ -523,7 +523,7 @@ async function main() {
             {
                 path: 'Garden.component',
                 text: `<Component name="plant" title="Garden Plant" icon="sprout" description="A plant">
- <Arg name="label" type="string" required={true}/><Arg name="height" type="number" default={3}/><Arg name="tags" type="list" default={array("a")}/><Arg name="where" type="string" default={host.path}/>
+ <Arg name="label" type="string" required={true} description="What the plant is called"/><Arg name="height" type="number" default={3}/><Arg name="tags" type="list" default={array("a")}/><Arg name="where" type="string" default={host.path}/>
  <Arg name="none" type="any" default={null}/><Arg name="content" type="view"/>
  <Arg name="lazy" type="any" default={if(true, 7, host.path)}/><Arg name="missing" type="any" default={undefined}/>
  <Arg name="failed" type="any" default={missingFunction()}/><html:p/></Component>
@@ -544,7 +544,7 @@ async function main() {
             icon: 'sprout',
             description: 'A plant',
             args: [
-                { name: 'label', type: 'string', required: true },
+                { name: 'label', type: 'string', required: true, description: 'What the plant is called' },
                 { name: 'height', type: 'number', required: false, default: 3 },
                 { name: 'tags', type: 'list', required: false, default: ['a'] },
                 { name: 'where', type: 'string', required: false },
@@ -568,7 +568,7 @@ async function main() {
             [places.placeable, places.args[0], kanban.placeable, kanban.args[0]],
             [
                 true,
-                { name: 'source', type: 'any', required: true },
+                { name: 'source', type: 'any', required: true, description: 'Folder path to find places, or a Bases query' },
                 false,
                 { name: 'items', type: 'list', required: true },
             ],
@@ -580,7 +580,7 @@ async function main() {
                 'sprout',
                 'A plant',
                 [
-                    { name: 'label', type: 'string', required: false, default: 'Fern' },
+                    { name: 'label', type: 'string', required: false, default: 'Fern', description: 'What the plant is called' },
                     { name: 'height', type: 'number', required: false, default: 7 },
                 ],
             ],

@@ -1,12 +1,12 @@
 <Component name="stat-chart" title="Chart" icon="trending-up">
- <Arg name="query" type="string" required={true}/>
- <Arg name="field" type="string" required={true}/>
- <Arg name="type" type="string" default="bar"/>
- <Arg name="threshold" type="number" default={0}/>
- <Arg name="label" type="string" default="Chart"/>
- <Arg name="startDate" type="record" required={true}/>
- <Arg name="endDate" type="record" required={true}/>
- <Arg name="height" type="string" default="400"/>
+ <Arg name="query" description="Query to filter files" type="string" required={true}/>
+ <Arg name="field" description="Field to use for chart" type="string" required={true}/>
+ <Arg name="type" description="Type of chart (bar, line)" type="string" default="bar"/>
+ <Arg name="threshold" description="Threshold for success" type="number" default={0}/>
+ <Arg name="label" description="Label for chart" type="string" default="Chart"/>
+ <Arg name="startDate" description="Start date" type="record" required={true}/>
+ <Arg name="endDate" description="End date" type="record" required={true}/>
+ <Arg name="height" description="Height of chart" type="string" default="400"/>
  <Read name="notes" from="obsidian/rows" query={args.query}/>
  <Let name="days" value={dayCounts(pluck(notes, args.field), args.startDate.value, args.endDate.value)}/>
  <html:div class="stat-chart-container">

@@ -1,17 +1,17 @@
 <Component name="kanban" title="Kanban" icon="kanban" description="Display a kanban board from notes with status frontmatter">
  <Arg name="items" type="list" required={true}/>
- <Arg name="statusProperty" type="string" default="status"/>
- <Arg name="dueDateProperty" type="string" default="dueDate"/>
- <Arg name="columns" type="string" default=""/>
- <Arg name="showTags" type="boolean" default={true}/>
- <Arg name="showDescription" type="boolean" default={true}/>
- <Arg name="showPriority" type="boolean" default={true}/>
- <Arg name="showDueDate" type="boolean" default={true}/>
- <Arg name="sortBy" type="string" default="priority"/>
- <Arg name="showCount" type="boolean" default={true}/>
- <Arg name="showCover" type="boolean" default={false}/>
- <Arg name="scrollable" type="boolean" default={true}/>
- <Arg name="limit" type="number" default={0}/>
+ <Arg name="statusProperty" description="Frontmatter property to use for status" type="string" default="status"/>
+ <Arg name="dueDateProperty" description="Frontmatter property to use for due date" type="string" default="dueDate"/>
+ <Arg name="columns" description="&quot;id:Title:color,...&quot; or simple &quot;todo,doing,done&quot;" type="string" default=""/>
+ <Arg name="showTags" description="Show tags on cards" type="boolean" default={true}/>
+ <Arg name="showDescription" description="Show description on cards" type="boolean" default={true}/>
+ <Arg name="showPriority" description="Show priority badge on cards" type="boolean" default={true}/>
+ <Arg name="showDueDate" description="Show due date on cards" type="boolean" default={true}/>
+ <Arg name="sortBy" description="Sort cards by: &quot;priority&quot;, &quot;dueDate&quot;, &quot;name&quot;, &quot;mtime&quot;" type="string" default="priority"/>
+ <Arg name="showCount" description="Show item count in column headers" type="boolean" default={true}/>
+ <Arg name="showCover" description="Show cover images on cards" type="boolean" default={false}/>
+ <Arg name="scrollable" description="Allow horizontal scroll when columns overflow (false = columns shrink to fit)" type="boolean" default={true}/>
+ <Arg name="limit" description="Maximum number of items to show" type="number" default={0}/>
  <Let name="columns" value={if(trim(args.columns) == "", array(record("id", "todo", "title", "To Do", "color", "var(--text-error)"),
   record("id", "in-progress", "title", "In Progress", "color", "var(--text-warning)"), record("id", "done", "title", "Done", "color", "var(--text-success)")),
   records(args.columns, ",", ":", "id", "title", "color"))}/>

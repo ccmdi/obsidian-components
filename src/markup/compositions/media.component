@@ -1,8 +1,8 @@
 <Component name="media" title="Media" icon="play-circle" description="Display media files from a folder or specific file">
- <Arg name="folder" type="string" required={true}/>
- <Arg name="centered" type="boolean" default={false}/>
- <Arg name="writeFM" type="boolean" default={true}/>
- <Arg name="interactive" type="boolean" default={false}/>
+ <Arg name="folder" description="Folder to search for media files, or path to specific file" type="string" required={true}/>
+ <Arg name="centered" description="Center the media display" type="boolean" default={false}/>
+ <Arg name="writeFM" description="Write selection to frontmatter for persistence" type="boolean" default={true}/>
+ <Arg name="interactive" description="Show dropdown selector for user choice" type="boolean" default={false}/>
  <Read name="target" from="obsidian/entry" path={args.folder}/>
  <Let name="kinds" value="(jpg|jpeg|png|gif|webp|mp4|mov|webm)$"/>
  <Choose when={target.kind == "file" && matches(target.extension, kinds)}>
