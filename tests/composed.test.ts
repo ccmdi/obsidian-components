@@ -204,6 +204,23 @@ const oldSort = (field: string) => (a: Record<string, unknown>, b: Record<string
     if (!isNaN(an) && !isNaN(bn)) return bn - an;
     return String(bv ?? '').localeCompare(String(av ?? ''));
 };
+/** A vault with one folder, as the entry and rows resources answer it: every query reads the rows, and is recorded as written. */
+function folderSource(f: Fixture, folder: string, rows: Cell<Record<string, unknown>[]>) {
+    const queries: string[] = [];
+    f.registry.resources.set('obsidian/entry', {
+        key: (input: { path: string }) => input.path,
+        open: (input: { path: string }, sink: Sink<unknown>) =>
+            sink.ready(input.path === folder ? { kind: 'folder', path: folder, files: [] } : null),
+    });
+    f.registry.resources.set('obsidian/rows', {
+        key: (input: { query: string }) => input.query,
+        open: (input: { query: string }, sink: Sink<unknown>, lifetime: Lifetime) => {
+            queries.push(input.query);
+            rows.read.open(undefined, sink, lifetime);
+        },
+    });
+    return queries;
+}
 /** A folder of pictures as the vault resources answer it: entries, sizes and resource URLs, every size known. */
 function pictures(f: Fixture, folder: string, names: string[]) {
     const files = names.map(name => ({
@@ -4382,6 +4399,25 @@ async function main() {
             await settle();
             assert.equal(
                 el.innerHTML,
+                '<div class="kanban-wrapper"><div class="kanban-board"><div class="kanban-empty">No items found. Add notes with a status property to see them here.</div></div></div>',
+            );
+            f.dispose();
+        }));
+    await test('kanban given a folder or a query instead of items draws the board of the notes it reads, and an empty board given neither', () =>
+        withMoment(async () => {
+            const rows = new Cell<Record<string, unknown>[]>(chores()),
+                { f } = kanbanFixture(rows),
+                queries = folderSource(f, 'Chores', rows);
+            const listed = mounted(f, '<Read name="rows" from="chores"/><kanban items={rows}/>').el,
+                folder = mounted(f, '<kanban source=" Chores "/>').el,
+                query = mounted(f, '<kanban source="file.hasTag(&quot;chore&quot;)"/>').el,
+                neither = mounted(f, '<kanban/>').el;
+            await settle();
+            assert.deepEqual(queries, ['file.inFolder("Chores")', 'file.hasTag("chore")']);
+            assert.deepEqual([folder.innerHTML, query.innerHTML], [listed.innerHTML, listed.innerHTML]);
+            assert.match(listed.innerHTML, /data-path="Chores\/Sweep.md"/);
+            assert.equal(
+                neither.innerHTML,
                 '<div class="kanban-wrapper"><div class="kanban-board"><div class="kanban-empty">No items found. Add notes with a status property to see them here.</div></div></div>',
             );
             f.dispose();

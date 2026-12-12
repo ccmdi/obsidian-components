@@ -11,16 +11,10 @@
   <places-view places={select(args.source, record("country", array(args.countryField, "country"), "state", array(args.stateField, "state"),
    "locality", array(args.localityField, "locality"), "score", array(args.scoreField, "score")))} flags={args.showFlags} table={args.showStateTable}/>
   <Else>
-   <Let name="target" value={trim(args.source)}/>
-   <Choose when={target == ""}>
-    <places-view places={list(null)} flags={args.showFlags} table={args.showStateTable}/>
-    <Else>
-     <Read name="entry" from="obsidian/entry" path={target}/>
-     <Read name="notes" from="obsidian/rows" query={if(entry.kind == "folder", "file.inFolder(" + json(target) + ")", target)}/>
-     <places-view places={select(if(args.excludeTag != "", excluding(notes, "tags", args.excludeTag), notes), record("country", args.countryField, "state", args.stateField,
-      "locality", args.localityField, "score", args.scoreField))} flags={args.showFlags} table={args.showStateTable}/>
-    </Else>
-   </Choose>
+   <source-rows source={args.source}>
+    <places-view places={select(if(args.excludeTag != "", excluding(rows, "tags", args.excludeTag), rows), record("country", args.countryField, "state", args.stateField,
+     "locality", args.localityField, "score", args.scoreField))} flags={args.showFlags} table={args.showStateTable}/>
+   </source-rows>
   </Else>
  </Choose>
 </Component>

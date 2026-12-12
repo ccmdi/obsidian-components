@@ -571,12 +571,15 @@ async function main() {
         const places = entries().find(entry => entry.id === 'std/places')!,
             kanban = entries().find(entry => entry.id === 'std/kanban')!;
         assert.deepEqual(
-            [places.placeable, places.args[0], kanban.placeable, kanban.args[0]],
+            [places.placeable, places.args[0], kanban.placeable, kanban.args.slice(0, 2)],
             [
                 true,
                 { name: 'source', type: 'any', required: true, description: 'Folder path to find places, or a Bases query' },
-                false,
-                { name: 'items', type: 'list', required: true },
+                true,
+                [
+                    { name: 'items', type: 'list', required: false },
+                    { name: 'source', type: 'string', required: false, description: 'Folder path to find items (e.g. "Projects"), or a Bases query' },
+                ],
             ],
         );
         assert.deepEqual(
@@ -871,6 +874,7 @@ async function main() {
                         'calendar',
                         'clock',
                         'countdown',
+                        'kanban',
                         'launcher',
                         'media',
                         'navigate',

@@ -1,0 +1,18 @@
+<Component name="source-rows" part={true}>
+ <Arg name="source" type="any"/>
+ <Arg name="content" type="view" let:rows="list"/>
+ <Choose when={typeOf(args.source) == "list"}>
+  <Slot name="content" rows={args.source}/>
+  <Else>
+   <Let name="target" value={trim(args.source)}/>
+   <Choose when={target == ""}>
+    <Slot name="content" rows={list(null)}/>
+    <Else>
+     <Read name="entry" from="obsidian/entry" path={target}/>
+     <Read name="rows" from="obsidian/rows" query={if(entry.kind == "folder", "file.inFolder(" + json(target) + ")", target)}/>
+     <Slot name="content" rows={rows}/>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>

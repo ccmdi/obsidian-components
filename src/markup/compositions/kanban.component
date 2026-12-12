@@ -1,5 +1,6 @@
 <Component name="kanban" title="Kanban" icon="kanban" description="Display a kanban board from notes with status frontmatter">
- <Arg name="items" type="list" required={true}/>
+ <Arg name="items" type="list"/>
+ <Arg name="source" description="Folder path to find items (e.g. &quot;Projects&quot;), or a Bases query" type="string"/>
  <Arg name="statusProperty" description="Frontmatter property to use for status" type="string" default="status"/>
  <Arg name="dueDateProperty" description="Frontmatter property to use for due date" type="string" default="dueDate"/>
  <Arg name="columns" description="&quot;id:Title:color,...&quot; or simple &quot;todo,doing,done&quot;" type="string" default=""/>
@@ -15,53 +16,55 @@
  <Let name="columns" value={if(trim(args.columns) == "", array(record("id", "todo", "title", "To Do", "color", "var(--text-error)"),
   record("id", "in-progress", "title", "In Progress", "color", "var(--text-warning)"), record("id", "done", "title", "Done", "color", "var(--text-success)")),
   records(args.columns, ",", ":", "id", "title", "color"))}/>
- <Let name="cards" value={defaulted(defaulted(slugged(except(args.items, args.statusProperty, array("")), "column", args.statusProperty),
-  "label", array("note.name", "title", "name"), null), "rank", array("priority"), 0)}/>
- <Let name="due" value={args.dueDateProperty}/>
- <Let name="sorted" value={if(args.sortBy == "dueDate", concat(sortAscending(except(cards, due, array("")), due), where(cards, due, "")),
-  if(args.sortBy == "name", sortAscending(cards, "label"), if(args.sortBy == "mtime", sortDescending(cards, "mtime"), sortDescending(cards, "rank"))))}/>
- <Let name="others" value={removeAt(pluck(columns, "id"), 0)}/>
- <html:div class={classes("kanban-wrapper", if(!args.scrollable, "kanban-no-scroll"))}>
-  <html:div class="kanban-board">
-   <Choose when={length(cards) == 0}>
-    <html:div class="kanban-empty">No items found. Add notes with a status property to see them here.</html:div>
-    <Else>
-     <State name="drag" initial={record("card", null, "over", null)}>
-      <Each items={columns} as="column" key={index}>
-       <Let name="matched" value={if(index == 0, except(sorted, "column", others), where(sorted, "column", column.id))}/>
-       <Let name="shown" value={if(args.limit > 0, take(matched, args.limit), matched)}/>
-       <html:div class={classes("kanban-column", if(drag.over == column.id, "drag-over"))} data-column-id={column.id}>
-        <On event="dragover"><Choose when={drag.over != column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={column.id}/></Choose></On>
-        <On event="dragleave"><Choose when={!event.relatedInside && drag.over == column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/></Choose></On>
-        <On event="drop">
-         <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
-         <Choose when={drag.card != null && drag.card.column != column.id}><Invoke command="std/commit" location={drag.card.location} operation="set" value={column.id}/></Choose>
-        </On>
-        <html:div class="kanban-column-header">
-         <html:span class="kanban-column-indicator" style={"background-color: " + column.color} when={column.color}/>
-         <html:span class="kanban-column-title">{column.title || capitalize(replace(column.id, "-", " "))}</html:span>
-         <pill class="kanban-column-count" when={args.showCount}>{length(shown)}</pill>
+ <source-rows source={args.items ?? args.source}>
+  <Let name="cards" value={defaulted(defaulted(slugged(except(rows, args.statusProperty, array("")), "column", args.statusProperty),
+   "label", array("note.name", "title", "name"), null), "rank", array("priority"), 0)}/>
+  <Let name="due" value={args.dueDateProperty}/>
+  <Let name="sorted" value={if(args.sortBy == "dueDate", concat(sortAscending(except(cards, due, array("")), due), where(cards, due, "")),
+   if(args.sortBy == "name", sortAscending(cards, "label"), if(args.sortBy == "mtime", sortDescending(cards, "mtime"), sortDescending(cards, "rank"))))}/>
+  <Let name="others" value={removeAt(pluck(columns, "id"), 0)}/>
+  <html:div class={classes("kanban-wrapper", if(!args.scrollable, "kanban-no-scroll"))}>
+   <html:div class="kanban-board">
+    <Choose when={length(cards) == 0}>
+     <html:div class="kanban-empty">No items found. Add notes with a status property to see them here.</html:div>
+     <Else>
+      <State name="drag" initial={record("card", null, "over", null)}>
+       <Each items={columns} as="column" key={index}>
+        <Let name="matched" value={if(index == 0, except(sorted, "column", others), where(sorted, "column", column.id))}/>
+        <Let name="shown" value={if(args.limit > 0, take(matched, args.limit), matched)}/>
+        <html:div class={classes("kanban-column", if(drag.over == column.id, "drag-over"))} data-column-id={column.id}>
+         <On event="dragover"><Choose when={drag.over != column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={column.id}/></Choose></On>
+         <On event="dragleave"><Choose when={!event.relatedInside && drag.over == column.id}><Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/></Choose></On>
+         <On event="drop">
+          <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
+          <Choose when={drag.card != null && drag.card.column != column.id}><Invoke command="std/commit" location={drag.card.location} operation="set" value={column.id}/></Choose>
+         </On>
+         <html:div class="kanban-column-header">
+          <html:span class="kanban-column-indicator" style={"background-color: " + column.color} when={column.color}/>
+          <html:span class="kanban-column-title">{column.title || capitalize(replace(column.id, "-", " "))}</html:span>
+          <pill class="kanban-column-count" when={args.showCount}>{length(shown)}</pill>
+         </html:div>
+         <html:div class="kanban-column-content">
+          <Each items={shown} as="row" key={row.path}>
+           <Read name="location" from="obsidian/propertyLocation" path={row.path} property={args.statusProperty}/>
+           <kanban-card row={row} due={due} showTags={args.showTags} showDescription={args.showDescription} showPriority={args.showPriority}
+            showDueDate={args.showDueDate} showCover={args.showCover} dragging={drag.card.path == row.path}>
+            <On event="dragstart"><Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={record("path", row.path, "column", row.column, "location", location)}/></On>
+            <On event="dragend">
+             <Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={null}/>
+             <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
+            </On>
+           </kanban-card>
+          </Each>
+         </html:div>
         </html:div>
-        <html:div class="kanban-column-content">
-         <Each items={shown} as="row" key={row.path}>
-          <Read name="location" from="obsidian/propertyLocation" path={row.path} property={args.statusProperty}/>
-          <kanban-card row={row} due={due} showTags={args.showTags} showDescription={args.showDescription} showPriority={args.showPriority}
-           showDueDate={args.showDueDate} showCover={args.showCover} dragging={drag.card.path == row.path}>
-           <On event="dragstart"><Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={record("path", row.path, "column", row.column, "location", location)}/></On>
-           <On event="dragend">
-            <Invoke command="std/commit" location={state.drag} operation="set" path={array("card")} value={null}/>
-            <Invoke command="std/commit" location={state.drag} operation="set" path={array("over")} value={null}/>
-           </On>
-          </kanban-card>
-         </Each>
-        </html:div>
-       </html:div>
-      </Each>
-     </State>
-    </Else>
-   </Choose>
+       </Each>
+      </State>
+     </Else>
+    </Choose>
+   </html:div>
   </html:div>
- </html:div>
+ </source-rows>
 </Component>
 <Component name="kanban-card" part={true}>
  <Arg name="row" type="record" required={true}/>
