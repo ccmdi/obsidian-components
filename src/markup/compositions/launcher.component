@@ -1,4 +1,4 @@
-<Component name="launcher" description="Launch targets as an icon grid with hover flyouts, or a chip row - sourced from bookmark groups or a note query">
+<Component name="launcher" title="Launcher" icon="rocket" description="Launch targets as an icon grid with hover flyouts, or a chip row - sourced from bookmark groups or a note query">
  <Arg name="groups" type="string" default=""/>
  <Arg name="query" type="string" default=""/>
  <Arg name="icons" type="string" default=""/>

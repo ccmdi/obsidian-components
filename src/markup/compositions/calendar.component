@@ -1,4 +1,4 @@
-<Component name="calendar" description="Interactive calendar for navigating daily notes">
+<Component name="calendar" title="Calendar" icon="calendar" description="Interactive calendar for navigating daily notes">
  <Read name="today" from="obsidian/clock" interval={86400000}/>
  <Read name="notes" from="obsidian/dailyNotes"/>
  <Let name="day" value={isoDate(today)}/>

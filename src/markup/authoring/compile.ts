@@ -474,9 +474,11 @@ export function compile(source: Source): Program {
             source,
             imports: localImports,
             ...(node.name === 'Preset' ? { preset: literal(node, 'of'), bindings } : {}),
-            ...(node.attributes.some(a => a.name === 'description')
-                ? { description: literal(node, 'description') }
-                : {}),
+            ...Object.fromEntries(
+                (node.name === 'Preset' ? ['description'] : ['description', 'title', 'icon'])
+                    .filter(name => node.attributes.some(a => a.name === name))
+                    .map(name => [name, literal(node, name)]),
+            ),
         });
     }
     if (definitions.length && views.length)

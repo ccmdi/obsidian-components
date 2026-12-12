@@ -1,4 +1,4 @@
-<Component name="property-status" description="Display status/statistics of a frontmatter property (count, dates, sums)">
+<Component name="property-status" title="Property Status" icon="bar-chart-2" description="Display status/statistics of a frontmatter property (count, dates, sums)">
  <Arg name="property" type="string" required={true}/>
  <Arg name="mode" type="string" default="both"/>
  <Arg name="dateFormat" type="string" default="MMM D, YYYY"/>

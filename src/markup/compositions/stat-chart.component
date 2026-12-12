@@ -1,4 +1,4 @@
-<Component name="stat-chart">
+<Component name="stat-chart" title="Chart" icon="trending-up">
  <Arg name="query" type="string" required={true}/>
  <Arg name="field" type="string" required={true}/>
  <Arg name="type" type="string" default="bar"/>

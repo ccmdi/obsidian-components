@@ -1,4 +1,4 @@
-<Component name="clock" description="A digital, analog, binary or matrix clock">
+<Component name="clock" title="Clock" icon="clock" description="A digital, analog, binary or matrix clock">
  <Arg name="type" type="string" default="digital"/>
  <Arg name="format" type="string" default="12"/>
  <Arg name="timezone" type="string"/>

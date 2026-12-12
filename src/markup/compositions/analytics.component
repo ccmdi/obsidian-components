@@ -1,4 +1,4 @@
-<Component name="analytics">
+<Component name="analytics" title="Vault Analytics" icon="bar-chart-2">
  <Arg name="searchFolder" type="string" default=""/>
  <Arg name="colors" type="string" default="colorful"/>
  <Arg name="showTitle" type="boolean" default={true}/>

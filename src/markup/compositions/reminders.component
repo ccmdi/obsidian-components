@@ -1,4 +1,4 @@
-<Component name="reminders" description="Display incomplete tasks from matched notes, flat or tiered by disclosure depth">
+<Component name="reminders" title="Reminders" icon="bell" description="Display incomplete tasks from matched notes, flat or tiered by disclosure depth">
  <Arg name="query" type="string" default=""/>
  <Arg name="data" type="any"/>
  <Arg name="property" type="string" default=""/>

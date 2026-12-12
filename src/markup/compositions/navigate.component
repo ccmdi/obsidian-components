@@ -1,4 +1,4 @@
-<Component name="navigate" description="Navigate periodic notes">
+<Component name="navigate" title="Navigate" icon="arrow-left-right" description="Navigate periodic notes">
  <Arg name="folder" type="string" default=""/>
  <Arg name="date" type="string" default=""/>
  <Arg name="template" type="string" default=""/>

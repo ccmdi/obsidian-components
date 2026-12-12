@@ -1,4 +1,4 @@
-<Component name="columns">
+<Component name="columns" title="Columns" icon="columns-2">
  <Arg name="split" type="string" default=""/>
  <Arg name="gap" type="number" default={24}/>
  <Arg name="stack" type="number" default={640}/>

@@ -1,4 +1,4 @@
-<Component name="media" description="Display media files from a folder or specific file">
+<Component name="media" title="Media" icon="play-circle" description="Display media files from a folder or specific file">
  <Arg name="folder" type="string" required={true}/>
  <Arg name="centered" type="boolean" default={false}/>
  <Arg name="writeFM" type="boolean" default={true}/>

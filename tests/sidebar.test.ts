@@ -308,6 +308,27 @@ async function main() {
         }
     });
 
+    await test("a sidebar's tab shows the title and icon of the component its source calls, else the call's name and a puzzle", async () => {
+        const h = await hosting();
+        try {
+            const tab = async (source: string) => {
+                const { view } = await h.sidebar({ source, state: null });
+                return [view.getDisplayText(), view.getIcon()];
+            };
+            assert.deepEqual(
+                [await tab('<widget-space/>'), await tab('<std:progress-bar/>'), await tab('<sprout/>'), await tab('<html:b/>')],
+                [
+                    ['Widget Space', 'layout-grid'],
+                    ['Progress Bar', 'bar-chart-2'],
+                    ['sprout', 'puzzle'],
+                    ['Component', 'puzzle'],
+                ],
+            );
+        } finally {
+            h.dispose();
+        }
+    });
+
     await test("a made node holds its call's content in its own layer: placed inside it, patched in place, laid out after each commit, and gone with the node", async () => {
         const registry = new Registry(),
             store = new ResourceStore(),
@@ -489,7 +510,7 @@ async function main() {
         }
     });
 
-    await test('the catalog lists every definition as plain data in name order, through presets, and again when one is registered or removed', async () => {
+    await test('the catalog lists every definition as plain data in title order, through presets, and again when one is registered or removed', async () => {
         const registry = new Registry(),
             store = new ResourceStore();
         builtins(registry);
@@ -501,7 +522,7 @@ async function main() {
         const off = registry.install(
             {
                 path: 'Garden.component',
-                text: `<Component name="plant" description="A plant">
+                text: `<Component name="plant" title="Garden Plant" icon="sprout" description="A plant">
  <Arg name="label" type="string" required={true}/><Arg name="height" type="number" default={3}/><Arg name="tags" type="list" default={array("a")}/><Arg name="where" type="string" default={host.path}/>
  <Arg name="none" type="any" default={null}/><Arg name="content" type="view"/>
  <Arg name="lazy" type="any" default={if(true, 7, host.path)}/><Arg name="missing" type="any" default={undefined}/>
@@ -517,6 +538,8 @@ async function main() {
         assert.deepEqual(plant, {
             id: 'vault/plant',
             name: 'plant',
+            title: 'Garden Plant',
+            icon: 'sprout',
             description: 'A plant',
             args: [
                 { name: 'label', type: 'string', required: true },
@@ -531,22 +554,25 @@ async function main() {
             ],
         });
         assert.deepEqual(
-            [fern.description, fern.args.slice(0, 2)],
+            [fern.title, fern.icon, fern.description, fern.args.slice(0, 2)],
             [
-                null,
+                'fern',
+                'sprout',
+                'A plant',
                 [
                     { name: 'label', type: 'string', required: true, default: 'Fern' },
                     { name: 'height', type: 'number', required: false, default: 7 },
                 ],
             ],
         );
+        const clock = entries().find(entry => entry.id === 'std/clock')!;
         assert.deepEqual(
-            entries().find(entry => entry.id === 'std/clock')!.description,
-            'A digital, analog, binary or matrix clock',
+            [clock.title, clock.icon, clock.description],
+            ['Clock', 'clock', 'A digital, analog, binary or matrix clock'],
         );
         assert.deepEqual(
-            entries().map(entry => entry.name),
-            [...entries().map(entry => entry.name)].sort((a, b) => a.localeCompare(b)),
+            entries().map(entry => entry.title),
+            [...entries().map(entry => entry.title)].sort((a, b) => a.localeCompare(b)),
         );
         const shadow = registry.install(
             { path: 'Clock.component', text: '<Component name="clock"><html:p/></Component>' },
@@ -578,6 +604,8 @@ async function main() {
         const plant: CatalogEntry = {
             id: 'vault/plant',
             name: 'plant',
+            title: 'Plant',
+            icon: null,
             description: 'A plant',
             args: [
                 { name: 'name', type: 'string', required: true },
@@ -587,8 +615,8 @@ async function main() {
             ],
         };
         const choices = [
-            { name: 'plant', description: 'A plant' },
-            { name: 'sprout', description: null },
+            { title: 'Plant', description: 'A plant' },
+            { title: 'sprout', description: null },
         ];
         const picked = commands.pick({ title: 'Add Widget', items: choices }, context) as Promise<unknown>;
         assert.deepEqual([dialogs.last().kind, dialogs.last().args.slice(0, 2)], ['pick', ['Add Widget', choices]]);
@@ -604,7 +632,7 @@ async function main() {
         const [name, args, options] = dialogs.last().args;
         assert.deepEqual(
             [name, args, options.submitText, options.initialArgs],
-            ['plant', plant.args.slice(0, 3), 'Update Widget', { name: 'Fern', height: '3' }],
+            ['Plant', plant.args.slice(0, 3), 'Update Widget', { name: 'Fern', height: '3' }],
         );
         dialogs.last().answer({ name: 'Oak', height: ' 12 ', tall: 'true' });
         assert.deepEqual(await edited, { tags: ['a'], name: 'Oak', height: 12, tall: true });
@@ -689,6 +717,7 @@ async function main() {
                         'progress-bar',
                         'property-button',
                         'property-status',
+                        'random-media',
                         'reminders',
                         'timeline',
                     ],

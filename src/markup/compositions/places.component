@@ -1,4 +1,4 @@
-<Component name="places" description="Display visited places statistics from a folder or frontmatter data">
+<Component name="places" title="Places" icon="map" description="Display visited places statistics from a folder or frontmatter data">
  <Arg name="source" type="any" required={true}/>
  <Arg name="showFlags" type="boolean" default={true}/>
  <Arg name="showStateTable" type="boolean" default={false}/>

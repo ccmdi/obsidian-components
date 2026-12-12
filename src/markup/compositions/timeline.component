@@ -1,4 +1,4 @@
-<Component name="timeline" description="Display a timeline of periodic notes (e.g. daily notes)">
+<Component name="timeline" title="Timeline" icon="gantt-chart" description="Display a timeline of periodic notes (e.g. daily notes)">
  <Arg name="query" type="string" default=""/>
  <Arg name="limit" type="number"/>
  <Arg name="journalSection" type="string" default="## Journal"/>

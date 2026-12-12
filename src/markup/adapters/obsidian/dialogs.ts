@@ -13,14 +13,14 @@ export interface FormOptions {
     initialArgs: Record<string, string>;
     onSubmit(args: Record<string, string>): void;
 }
-/** The modal classes the dialogs open: the arguments form, the confirmation, and a picker of named, described choices. */
+/** The modal classes the dialogs open: the arguments form, the confirmation, and a picker of titled, described choices. */
 export interface Modals {
     form: new (app: App, name: string, args: CatalogArg[], options: FormOptions) => Dialog;
     confirm: new (app: App, message: string, onConfirm: () => void) => Dialog;
     pick: new (app: App, title: string, choices: Choice[], onPick: (choice: Choice) => void) => Dialog;
 }
 export interface Choice {
-    name: string;
+    title: string;
     description: string | null;
 }
 
@@ -51,7 +51,7 @@ function typed(arg: CatalogArg, text: string): unknown {
     throw new Error(`${arg.name} requires true or false, not ${text}`);
 }
 
-/** A choice among named, described options, the first to be picked; null when dismissed. */
+/** A choice among titled, described options, the first to be picked; null when dismissed. */
 export const pickOne = <T extends Choice>(app: App, modals: Modals, title: string, choices: T[]) =>
     answer<T | null>(settle => new modals.pick(app, title, choices, choice => settle(choice as T)), null);
 
@@ -71,7 +71,7 @@ export async function editArguments(
         shown.filter(arg => values[arg.name] != null).map(arg => [arg.name, String(values[arg.name])]),
     );
     const entered = await answer<Record<string, string> | null>(
-        settle => new modals.form(app, definition.name, shown, { submitText: submit, initialArgs, onSubmit: settle }),
+        settle => new modals.form(app, definition.title, shown, { submitText: submit, initialArgs, onSubmit: settle }),
         null,
     );
     if (!entered) return null;
@@ -242,7 +242,7 @@ export class ConfirmationModal extends Modal {
     }
 }
 
-/** A picker of choices: each choice its name over its description, clicked to pick it. */
+/** A picker of choices: each choice its title over its description, clicked to pick it. */
 export class PickModal extends Modal {
     constructor(
         app: App,
@@ -257,7 +257,7 @@ export class PickModal extends Modal {
         this.contentEl.empty();
         this.choices.forEach(choice => {
             const option = this.contentEl.createEl('div', { cls: 'clickable-icon' });
-            option.createEl('div', { text: choice.name, cls: 'nav-file-title-content' });
+            option.createEl('div', { text: choice.title, cls: 'nav-file-title-content' });
             option.createEl('div', { text: choice.description || '', cls: 'nav-file-tag' });
             option.addEventListener('click', () => {
                 this.close();

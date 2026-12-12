@@ -59,7 +59,7 @@ export interface Arg {
     default?: ArgDefault;
     params: Record<string, string>;
 }
-/** `description` is the one line a picker shows for a definition a person would place on its own. */
+/** What a person sees of a definition: `title` and `icon` name it in pickers and sidebar tabs, `description` is the line a picker shows under it. */
 export interface Definition {
     id: string;
     args: Record<string, Arg>;
@@ -69,6 +69,8 @@ export interface Definition {
     preset?: string;
     bindings?: Record<string, Value>;
     description?: string;
+    title?: string;
+    icon?: string;
 }
 export interface Program {
     source: Source;

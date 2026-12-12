@@ -2,7 +2,7 @@ import { App, ItemView, ViewStateResult, WorkspaceLeaf } from 'obsidian';
 import { compile } from '../../authoring/compile';
 import { Cell, Patch } from '../../kernel/cell';
 import { Lifetime } from '../../kernel/lifetime';
-import { catalogOf } from '../../view/catalog';
+import { CatalogEntry, catalogEntry, catalogOf } from '../../view/catalog';
 import { ComposedHost, soleCall } from './composed-host';
 import { editArguments, pickOne } from './dialogs';
 
@@ -30,6 +30,7 @@ export class MarkupSidebarView extends ItemView {
     private source: string | undefined;
     private state = new ViewStateValue(() => this.app.workspace.requestSaveLayout());
     private hosted: Lifetime | undefined;
+    private entry: CatalogEntry | undefined;
     constructor(
         leaf: WorkspaceLeaf,
         private composed: ComposedHost,
@@ -40,10 +41,10 @@ export class MarkupSidebarView extends ItemView {
         return MARKUP_SIDEBAR_VIEW;
     }
     getDisplayText(): string {
-        return this.contentEl.dataset.componentKey ?? 'Component';
+        return this.entry?.title ?? 'Component';
     }
     getIcon(): string {
-        return 'puzzle';
+        return this.entry?.icon ?? 'puzzle';
     }
     getState(): Record<string, unknown> {
         return { source: this.source ?? '', state: this.state.value };
@@ -55,6 +56,7 @@ export class MarkupSidebarView extends ItemView {
         if (source === this.source) return;
         this.source = source;
         this.hosted?.dispose();
+        this.entry = undefined;
         this.contentEl.empty();
         delete this.contentEl.dataset.componentKey;
         this.contentEl.addClass('in-sidebar');
@@ -63,6 +65,8 @@ export class MarkupSidebarView extends ItemView {
             kind: 'sidebar',
             state: this.state,
         });
+        const key = this.contentEl.dataset.componentKey;
+        if (owner === this.hosted && key) this.entry = catalogEntry(this.composed.runtime.registry, key);
     }
     async onClose(): Promise<void> {
         this.hosted?.dispose();

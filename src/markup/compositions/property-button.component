@@ -1,4 +1,4 @@
-<Component name="property-button" description="Add or modify frontmatter properties">
+<Component name="property-button" title="Property Button" icon="plus-circle" description="Add or modify frontmatter properties">
  <Arg name="property" type="string" required={true}/>
  <Arg name="action" type="string" default="push"/>
  <Arg name="value" type="string" default=""/>

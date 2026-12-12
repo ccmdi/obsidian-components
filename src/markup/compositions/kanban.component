@@ -1,4 +1,4 @@
-<Component name="kanban">
+<Component name="kanban" title="Kanban" icon="kanban">
  <Arg name="items" type="list" required={true}/>
  <Arg name="statusProperty" type="string" default="status"/>
  <Arg name="dueDateProperty" type="string" default="dueDate"/>

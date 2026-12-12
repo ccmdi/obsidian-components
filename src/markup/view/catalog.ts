@@ -10,10 +10,15 @@ export interface CatalogArg {
     required: boolean;
     default?: unknown;
 }
-/** A registered definition as plain data: its id, the name a note's call reaches it by, its description and its arguments through its presets. */
+/**
+ * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name), and its
+ * icon, description and arguments through its presets.
+ */
 export interface CatalogEntry {
     id: string;
     name: string;
+    title: string;
+    icon: string | null;
     description: string | null;
     args: CatalogArg[];
 }
@@ -33,11 +38,17 @@ export function catalog(registry: Registry): Resource<void, CatalogEntry[]> {
     };
 }
 
-/** Every registered definition as plain data, in name order. */
+/** Every registered definition as plain data, in the order of the titles a person sees. */
 export function catalogOf(registry: Registry): CatalogEntry[] {
     return [...registry.definitions.values()]
         .map(definition => entry(registry, definition))
-        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        .sort((a, b) => a.title.localeCompare(b.title) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+/** The entry of the definition a call by `name` reaches, if one is registered. */
+export function catalogEntry(registry: Registry, name: string): CatalogEntry | undefined {
+    const id = registry.find(name, {});
+    return id === undefined ? undefined : entry(registry, registry.definitions.get(id)!);
 }
 
 function entry(registry: Registry, definition: Definition): CatalogEntry {
@@ -55,10 +66,13 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
         const fixed = binding && registry.constant(binding.value, binding.owner.imports, split(binding.owner.id)[0]);
         return { name, type: arg.type, required: arg.required, ...(fixed ? { default: fixed.value } : {}) };
     });
+    const name = registry.find(bare, {}) === definition.id ? bare : `${namespace}:${bare}`;
     return {
         id: definition.id,
-        name: registry.find(bare, {}) === definition.id ? bare : `${namespace}:${bare}`,
-        description: definition.description ?? null,
+        name,
+        title: definition.title ?? name,
+        icon: chain.find(def => def.icon)?.icon ?? null,
+        description: chain.find(def => def.description)?.description ?? null,
         args,
     };
 }

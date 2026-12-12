@@ -1,4 +1,4 @@
-<Component name="widget-space" description="A modular container for multiple components with drag &amp; drop">
+<Component name="widget-space" title="Widget Space" icon="layout-grid" description="A modular container for multiple components with drag &amp; drop">
  <Arg name="columns" type="number" default={1}/>
  <Arg name="layout" type="any" default={host.state ?? array()}/>
  <Host css:position="relative"/>
