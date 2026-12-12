@@ -569,7 +569,22 @@ async function main() {
             [false, false, false, false],
         );
         const places = entries().find(entry => entry.id === 'std/places')!,
-            kanban = entries().find(entry => entry.id === 'std/kanban')!;
+            kanban = entries().find(entry => entry.id === 'std/kanban')!,
+            cards = entries().find(entry => entry.id === 'std/cards')!;
+        assert.deepEqual(
+            [cards.placeable, cards.args.map(arg => arg.name), cards.args[0]],
+            [
+                true,
+                ['source', 'layout', 'image', 'sortBy', 'limit', 'showFilter', 'status'],
+                { name: 'source', type: 'any', required: true, description: 'Folder path to find notes, or a Bases query' },
+            ],
+        );
+        assert.deepEqual(
+            ['std/row-cards', 'std/panel-cards', 'std/tile-cards', 'std/cards-layout', 'std/source-rows'].map(
+                id => entries().find(entry => entry.id === id)!.placeable,
+            ),
+            [false, false, false, false, false],
+        );
         assert.deepEqual(
             [places.placeable, places.args[0], kanban.placeable, kanban.args.slice(0, 2)],
             [
@@ -872,6 +887,7 @@ async function main() {
                     'Add Widget',
                     [
                         'calendar',
+                        'cards',
                         'clock',
                         'countdown',
                         'kanban',

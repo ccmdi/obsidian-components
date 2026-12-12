@@ -4422,6 +4422,42 @@ async function main() {
             );
             f.dispose();
         }));
+    await test('cards over a folder or stored rows draw what the tile, row and panel bricks draw by default: newest first, titled, covered, tiles capped at 14, a filter bar on request', () =>
+        withMoment(async () => {
+            const rows = new Cell<Record<string, unknown>[]>(
+                    Array.from({ length: 16 }, (_, i) => ({
+                        path: `Shelf/B${i}.md`,
+                        name: `B${i}`,
+                        mtime: (i * 7) % 16,
+                        ...(i % 2 ? { title: `Book ${i}`, cover: `app://${i}.jpg` } : {}),
+                    })),
+                ),
+                { f } = kanbanFixture(rows),
+                queries = folderSource(f, 'Shelf', rows);
+            const bricks = (cards: string, card: string, count: number) =>
+                `<Read name="rows" from="chores"/><${cards} items={take(sortDescending(rows, "mtime"), ${count})}>` +
+                `<${card} path={row.path} title={row.title ?? row.name} cover={row.cover}/></${cards}>`;
+            const pairs = [
+                ['<cards source="Shelf"/>', bricks('tile-cards', 'tile-card', 14)],
+                ['<Read name="rows" from="chores"/><cards source={rows}/>', bricks('tile-cards', 'tile-card', 14)],
+                ['<cards source="Shelf" layout="row"/>', bricks('row-cards', 'row-card', 16)],
+                ['<cards source="Shelf" layout="panel" limit={3}/>', bricks('panel-cards', 'panel-card', 3)],
+            ].map(([cards, written]) => [mounted(f, cards).el, mounted(f, written).el]);
+            const filtered = mounted(f, '<cards source="Shelf" layout="row" showFilter={true}/>').el;
+            await settle();
+            for (const [cards, written] of pairs) assert.deepEqual([cards.innerHTML, cards.innerHTML === ''], [written.innerHTML, false]);
+            const tiles = pairs[0][0];
+            assert.deepEqual(
+                [byClass(tiles, 'shelf-card').length, byClass(tiles, 'shelf-card-title')[0].innerHTML, byClass(tiles, 'shelf-card-cover')[0].getAttribute('src')],
+                [14, 'Book 9', 'app://9.jpg'],
+            );
+            assert.deepEqual(
+                [byClass(filtered, 'c-cards-controls').length, byClass(filtered, 'c-row-card').length],
+                [1, 16],
+            );
+            assert.deepEqual([...new Set(queries)], ['file.inFolder("Shelf")']);
+            f.dispose();
+        }));
     await test('kanban parses id:Title:color columns, sorts by name, due date or mtime, caps each column, and hides what its arguments turn off', () =>
         withMoment(async () => {
             const rows = new Cell<Record<string, unknown>[]>([

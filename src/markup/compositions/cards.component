@@ -1,0 +1,43 @@
+<Component name="cards" title="Cards" icon="layout-grid" description="Cards over the notes of a folder or a Bases query, as tiles, rows or panels">
+ <Arg name="source" description="Folder path to find notes, or a Bases query" type="any" required={true}/>
+ <Arg name="layout" description="Card shape: &quot;tile&quot; (cover art), &quot;row&quot; (image and text lines) or &quot;panel&quot; (full card)" type="string" default="tile"/>
+ <Arg name="image" description="Property holding the image (wikilink, path or URL)" type="string" default="cover"/>
+ <Arg name="sortBy" description="Property to sort by, largest first, or &quot;mtime&quot;" type="string" default="mtime"/>
+ <Arg name="limit" description="Maximum number of cards (0 = all, 14 for tiles)" type="number" default={0}/>
+ <Arg name="showFilter" description="Show the filter input and status dropdown" type="boolean" default={false}/>
+ <Arg name="status" description="Property that sorts a card into the status dropdown" type="string" default=""/>
+ <source-rows source={args.source}>
+  <Let name="sorted" value={sortDescending(rows, args.sortBy)}/>
+  <Choose when={args.showFilter}>
+   <filter-bar items={sorted} status={args.status}>
+    <cards-layout items={items} layout={args.layout} image={args.image} limit={args.limit} empty="Nothing found"/>
+   </filter-bar>
+   <Else><cards-layout items={sorted} layout={args.layout} image={args.image} limit={args.limit}/></Else>
+  </Choose>
+ </source-rows>
+</Component>
+<Component name="cards-layout" part={true}>
+ <Arg name="items" type="list" required={true}/>
+ <Arg name="layout" type="string" required={true}/>
+ <Arg name="image" type="string" required={true}/>
+ <Arg name="limit" type="number" required={true}/>
+ <Arg name="empty" type="string"/>
+ <Let name="shown" value={take(args.items, if(args.limit > 0, args.limit, if(args.layout == "row" || args.layout == "panel", length(args.items), 14)))}/>
+ <Choose when={args.layout == "row"}>
+  <row-cards items={shown} empty={args.empty}>
+   <row-card path={row.path} title={row.title ?? row.name} cover={obsidian:image(member(row, args.image), row.path)}/>
+  </row-cards>
+  <Else>
+   <Choose when={args.layout == "panel"}>
+    <panel-cards items={shown} empty={args.empty}>
+     <panel-card path={row.path} title={row.title ?? row.name} cover={obsidian:image(member(row, args.image), row.path)}/>
+    </panel-cards>
+    <Else>
+     <tile-cards items={shown} empty={args.empty}>
+      <tile-card path={row.path} title={row.title ?? row.name} cover={obsidian:image(member(row, args.image), row.path)}/>
+     </tile-cards>
+    </Else>
+   </Choose>
+  </Else>
+ </Choose>
+</Component>

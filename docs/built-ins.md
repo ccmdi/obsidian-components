@@ -6,6 +6,7 @@ Each one is a `.component` file in [`src/markup/compositions/`](../src/markup/co
 |---|---|
 | `reminders` | Open tasks from matched notes, flat, tiered or from stored rows |
 | `timeline`, `timeline-done` | Recent periodic notes (e.g. dailies) with their journals and finished tasks; see [below](#timeline) |
+| `cards` | Cards over the notes of a folder or a query, as tiles, rows or panels |
 | `row-cards`, `panel-cards`, `tile-cards` | Cards over a list of rows, with `row-card`, `panel-card` and `tile-card` for each |
 | `launcher`, `launcher-chips` | An icon grid or chip row of bookmark groups or query results |
 | `columns`, `column` | Child components side by side, stacking on narrow screens |
