@@ -300,9 +300,10 @@ export class PickModal extends Modal {
         this.titleEl.setText(this.title);
         this.contentEl.empty();
         this.choices.forEach(choice => {
-            const option = this.contentEl.createEl('div', { cls: 'clickable-icon' });
-            option.createEl('div', { text: choice.title, cls: 'nav-file-title-content' });
-            option.createEl('div', { text: choice.description || '', cls: 'nav-file-tag' });
+            const option = this.contentEl.createDiv({ cls: 'suggestion-item mod-complex component-pick-item' }),
+                content = option.createDiv({ cls: 'suggestion-content' });
+            content.createDiv({ text: choice.title, cls: 'suggestion-title' });
+            if (choice.description) content.createDiv({ text: choice.description, cls: 'suggestion-note' });
             option.addEventListener('click', () => {
                 this.close();
                 this.onPick(choice);

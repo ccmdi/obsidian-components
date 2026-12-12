@@ -16,6 +16,18 @@
   line-height: 1.4;
 }
 
+.component-pick-item:hover {
+  background-color: var(--background-modifier-hover);
+}
+.component-pick-item .suggestion-content {
+  min-width: 0;
+}
+.component-pick-item .suggestion-note {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Error messages */
 .component-error {
   color: var(--text-error);
