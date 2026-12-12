@@ -1887,6 +1887,49 @@ async function main() {
         );
         f.dispose();
     });
+    await test('without a property to remember it in, the filter bar keeps its text in memory, searches name, title and tags, and the cards say when nothing matches', async () => {
+        const f = fixture();
+        f.registry.resources.set(
+            'vault/rows',
+            new Cell<unknown[]>([
+                { path: 'P/Alpha.md', name: 'Alpha', title: 'The first', tags: ['topic/maps'] },
+                { path: 'P/Beta.md', name: 'Beta', tags: [] },
+            ]).read,
+        );
+        const cards = (variant: string, card: string) =>
+            `<Read name="rows" from="rows"/><filter-bar items={rows}><${variant} items={items} empty="Nothing found"><${card} path={row.path} title={row.name}/></${variant}></filter-bar>`;
+        for (const [variant, card, container] of [
+            ['row-cards', 'row-card', 'c-rows-container'],
+            ['tile-cards', 'tile-card', 'shelf-row'],
+        ]) {
+            const { el } = mounted(f, cards(variant, card));
+            await settle();
+            const [input] = el.elements().filter(node => node.localName === 'input') as any[];
+            const titles = () =>
+                byClass(el, card === 'row-card' ? 'c-row-title' : 'shelf-card-title').map(node =>
+                    node.innerHTML.replace(/<[^>]+>/g, ''),
+                );
+            const typed = async (value: string) => {
+                input.value = value;
+                input.dispatch('input');
+                await settle();
+                return titles();
+            };
+            assert.deepEqual(
+                [await typed('alp'), await typed('first'), await typed('maps'), await typed('b')],
+                [['Alpha'], ['Alpha'], ['Alpha'], ['Beta']],
+            );
+            await typed('zzz');
+            assert.deepEqual(
+                byClass(el, container).map(node => node.innerHTML),
+                ['<div class="c-cards-empty">Nothing found</div>'],
+            );
+            assert.equal(input.value, 'zzz');
+        }
+        await new Promise(resolve => setTimeout(resolve, 550));
+        assert.deepEqual([...f.locations.keys()], []);
+        f.dispose();
+    });
     await test('a block with nested calls is one mount, rendered in one pass', async () => {
         const f = fixture();
         f.install(

@@ -1,8 +1,10 @@
 <Component name="tile-cards">
  <Arg name="items" type="list" required={true}/>
+ <Arg name="empty" type="string"/>
  <Arg name="content" type="view" let:row="record" let:index="number"/>
- <html:div class="shelf-row" when={length(args.items) > 0}>
+ <html:div class="shelf-row" when={length(args.items) > 0 || args.empty != null}>
   <Each items={args.items} as="row" key={index}><Slot name="content" row={row} index={index}/></Each>
+  <html:div class="c-cards-empty" when={length(args.items) == 0}>{args.empty}</html:div>
  </html:div>
 </Component>
 <Component name="tile-card">
