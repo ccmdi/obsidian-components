@@ -17,6 +17,8 @@ const pressEvents = ['click', 'mousedown', 'pointerdown', 'touchstart', 'touchen
 const keepControlPresses = (event: Event) => {
     if ((event.target as Element).closest?.('input, button, select, textarea')) event.stopPropagation();
 };
+/** A source as the component block that holds it. */
+export const fenced = (source: string) => `\`\`\`${fence}\n${source}\n\`\`\``;
 
 /** What the plugin lends the host from its own side: the grid library, the modal classes the dialogs open, and what a script runs with. */
 export interface Libraries {

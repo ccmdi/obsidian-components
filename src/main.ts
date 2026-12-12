@@ -4,8 +4,8 @@ import Muuri from 'muuri';
 import { ComponentsSettings, ComponentsSettingTab, loadedSettings } from './settings';
 import { registerFeedView, disposeAllFeeds } from './markup/adapters/obsidian/bases';
 import { checkSources, reportCheck, vaultSources } from './markup/adapters/obsidian/check';
-import { ComposedHost } from './markup/adapters/obsidian/composed-host';
-import { ArgumentsModal, ConfirmationModal, PickModal } from './markup/adapters/obsidian/dialogs';
+import { ComposedHost, fenced } from './markup/adapters/obsidian/composed-host';
+import { ArgumentsModal, chooseCall, ConfirmationModal, PickModal } from './markup/adapters/obsidian/dialogs';
 import { scriptHost } from './markup/adapters/obsidian/script-host';
 import { uiStyles } from './markup/adapters/obsidian/script-helpers';
 import {
@@ -17,6 +17,7 @@ import {
 import type { Package } from './markup/package';
 import type { Source } from './markup/authoring/source';
 import type { Problem } from './markup/view/check';
+import { catalogOf } from './markup/view/catalog';
 
 /** The plugin's api, at `app.plugins.plugins.components.api` and as `api` to the packages of the components folder. */
 export interface ComponentsApi {
@@ -54,6 +55,24 @@ export default class ComponentsPlugin extends Plugin {
             name: 'Open component in sidebar',
             callback: () => {
                 chooseSidebar(this.app, composed).catch(error => new Notice((error as Error).message));
+            },
+        });
+
+        this.addCommand({
+            id: 'place-component',
+            name: 'Place component',
+            editorCallback: editor => {
+                chooseCall(
+                    this.app,
+                    composed.libraries.modals,
+                    'Place Component',
+                    catalogOf(composed.runtime.registry),
+                    'Insert Code Block',
+                )
+                    .then(call => {
+                        if (call) editor.replaceSelection(fenced(call));
+                    })
+                    .catch(error => new Notice((error as Error).message));
             },
         });
 

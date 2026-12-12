@@ -2,9 +2,9 @@ import { App, ItemView, ViewStateResult, WorkspaceLeaf } from 'obsidian';
 import { compile } from '../../authoring/compile';
 import { Cell, Patch } from '../../kernel/cell';
 import { Lifetime } from '../../kernel/lifetime';
-import { CatalogEntry, catalogEntry, catalogOf, writable } from '../../view/catalog';
+import { CatalogEntry, catalogEntry, catalogOf } from '../../view/catalog';
 import { ComposedHost, soleCall } from './composed-host';
-import { editArguments, pickOne } from './dialogs';
+import { chooseCall } from './dialogs';
 
 export const MARKUP_SIDEBAR_VIEW = 'component-markup-sidebar';
 /** What a sidebar keeps in its leaf's view state: the markup it hosts, and the state that markup keeps as `host.state`. */
@@ -80,29 +80,16 @@ export async function openSidebar(app: App, state: SidebarState): Promise<void> 
     await app.workspace.revealLeaf(leaf);
 }
 
-/** Text as a quoted attribute value, its braces escaped so it holds no expression. */
-const quoted = (text: string) =>
-    `"${text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;')}"`;
-
-/** A call of a definition by the name a note reaches it by, its arguments written as attributes. */
-const callSource = (name: string, values: Record<string, unknown>) =>
-    `<${name}${Object.entries(values)
-        .map(([key, value]) => ` ${key}=${typeof value === 'string' ? quoted(value) : `{${String(value)}}`}`)
-        .join('')}/>`;
-
 /** Picks a component, fills in its arguments, and opens a sidebar hosting a call of it. */
 export async function chooseSidebar(app: App, composed: ComposedHost): Promise<void> {
-    const picked = await pickOne(
+    const call = await chooseCall(
         app,
         composed.libraries.modals,
         'Open Component in Sidebar',
-        catalogOf(composed.runtime.registry).filter(entry => entry.placeable),
+        catalogOf(composed.runtime.registry),
+        'Open in Sidebar',
     );
-    if (!picked) return;
-    const values = picked.args.some(writable)
-        ? await editArguments(app, composed.libraries.modals, picked, {}, 'Open in Sidebar')
-        : {};
-    if (values) await openSidebar(app, { source: callSource(picked.name, values), state: null });
+    if (call) await openSidebar(app, { source: call, state: null });
 }
 
 /** Reveals the sidebar holding a widget space, else opens one. */

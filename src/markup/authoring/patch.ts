@@ -53,3 +53,15 @@ export function patchAttributes(source: Source, nodeId: number, edits: Attribute
         text = text.slice(0, change.start) + change.value + text.slice(change.end);
     return text;
 }
+
+/** A value as the text of an attribute: text quoted, its braces escaped so it holds no expression; anything else as an expression. */
+export const attributeValue = (value: unknown) =>
+    typeof value === 'string'
+        ? `"${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;')}"`
+        : `{${String(value)}}`;
+
+/** A call of a definition by the name a note reaches it by, its arguments written as attributes. */
+export const callSource = (name: string, values: Record<string, unknown>) =>
+    `<${name}${Object.entries(values)
+        .map(([key, value]) => ` ${key}=${attributeValue(value)}`)
+        .join('')}/>`;

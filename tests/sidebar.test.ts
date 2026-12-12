@@ -11,9 +11,9 @@ import { Reconciler } from '../src/markup/view/reconcile';
 import { catalog, CatalogEntry } from '../src/markup/view/catalog';
 import { installPackage } from '../src/markup/package';
 import { values } from '../src/markup/standard/values';
-import { ComposedHost } from '../src/markup/adapters/obsidian/composed-host';
+import { ComposedHost, fenced } from '../src/markup/adapters/obsidian/composed-host';
 import { MarkupSidebarView } from '../src/markup/adapters/obsidian/sidebar';
-import { dialogCommands, Modals } from '../src/markup/adapters/obsidian/dialogs';
+import { chooseCall, dialogCommands, Modals } from '../src/markup/adapters/obsidian/dialogs';
 import { MarkdownRenderChild, TFile } from './mocks/obsidian';
 import { builtins } from './builtins';
 import { blockElement } from './dom';
@@ -703,6 +703,43 @@ async function main() {
         const unsure = commands.confirm({ message: 'Remove plant widget?' }, context) as Promise<unknown>;
         dialogs.last().dismiss();
         assert.deepEqual([await sure, await unsure], [true, false]);
+    });
+
+    await test('a person writes a call by picking a placeable component and filling its form, text quoted and the rest as expressions, for a component block', async () => {
+        const dialogs = fakeModals(),
+            entry = (name: string, args: CatalogEntry['args'], placeable = true): CatalogEntry => ({
+                id: `vault/${name}`,
+                name,
+                title: name,
+                icon: null,
+                description: null,
+                args,
+                placeable,
+            });
+        const catalog = [
+            entry('plant', [
+                { name: 'name', type: 'string', required: true },
+                { name: 'height', type: 'number', required: false },
+            ]),
+            entry('leaf', [], false),
+            entry('sprout', []),
+        ];
+        const call = chooseCall({} as any, dialogs.modals, 'Place Component', catalog, 'Insert Code Block');
+        assert.deepEqual(
+            dialogs.last().args[1].map((choice: CatalogEntry) => choice.name),
+            ['plant', 'sprout'],
+        );
+        dialogs.last().answer(catalog[0]);
+        await settle();
+        assert.equal(dialogs.last().args[2].submitText, 'Insert Code Block');
+        dialogs.last().answer({ name: 'Oak "tall" {x}', height: '9' });
+        assert.equal(
+            fenced((await call)!),
+            '```component\n<plant name="Oak &quot;tall&quot; &#123;x&#125;" height={9}/>\n```',
+        );
+        const bare = chooseCall({} as any, dialogs.modals, 'Place Component', catalog, 'Insert Code Block');
+        dialogs.last().answer(catalog[2]);
+        assert.equal(await bare, '<sprout/>');
     });
 
     await test('a widget space draws its DOM, its widgets kept as plain data in the sidebar state: added, edited, removed and reordered with stable ids', async () => {

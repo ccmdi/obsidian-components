@@ -19,6 +19,8 @@ A block can hold several calls, plain HTML (`html:div`, `html:p`, ...) and text.
 
 Every function is called in braces. There are no list or record literals: write `array(a, b)` and `record("key", value)`.
 
+**Place component** (command palette) picks a component, asks for its arguments and puts its block at the cursor.
+
 ## In the sidebar
 
 **Open component in sidebar** (command palette) picks a component, asks for its arguments and opens it in the right sidebar, where it follows the note you're looking at. The ribbon's **Open Widget Space** opens a `widget-space`: double-click to add a widget, drag to reorder, middle-click to edit one and right-click to remove it.

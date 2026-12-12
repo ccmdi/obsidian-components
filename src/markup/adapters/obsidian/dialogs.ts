@@ -1,6 +1,7 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
 import { CatalogArg, CatalogEntry, writable } from '../../view/catalog';
 import { Command } from '../../view/registry';
+import { callSource } from '../../authoring/patch';
 import { suggestFor } from './suggest';
 
 interface Dialog {
@@ -125,6 +126,25 @@ export async function editArguments(
     );
     const changed = await fillForm(app, modals, definition.title, shown, opened, submit);
     return changed && Object.fromEntries(Object.entries({ ...values, ...changed }).filter(([, value]) => value !== undefined));
+}
+
+/** A call a person writes by picking a placeable component of a catalog and filling in its arguments; null when either is dismissed. */
+export async function chooseCall(
+    app: App,
+    modals: Modals,
+    title: string,
+    catalog: CatalogEntry[],
+    submit: string,
+): Promise<string | null> {
+    const picked = await pickOne(
+        app,
+        modals,
+        title,
+        catalog.filter(entry => entry.placeable),
+    );
+    if (!picked) return null;
+    const values = picked.args.some(writable) ? await editArguments(app, modals, picked, {}, submit) : {};
+    return values && callSource(picked.name, values);
 }
 
 /** Whether a person confirms a message; false when dismissed. */
