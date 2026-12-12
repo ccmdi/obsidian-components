@@ -53,7 +53,7 @@ export class ComponentsSettingTab extends PluginSettingTab {
             .setName('Components folder')
             .setDesc('Vault folder your .component, .css and package .js files load from.')
             .addText(text => {
-                text.setPlaceholder('Files/JS/components')
+                text.setPlaceholder('Components')
                     .setValue(settings.componentsFolder)
                     .onChange(async value => {
                         settings.componentsFolder = value.trim().replace(/\/+$/, '');

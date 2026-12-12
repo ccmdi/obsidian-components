@@ -27,16 +27,16 @@ Each one is a `.component` file in [`src/markup/compositions/`](../src/markup/co
 
 ## timeline
 
-Markup inside a `timeline` shows on each day's card, with `day.start` and `day.end` (the day's bounds in ms) in scope. `timeline-done` lists tasks done in other notes, `notes` being a list of `{ path, tasks }`. With the [cocytus recipe](../recipes) installed:
+Markup inside a `timeline` shows on each day's card, with `day.start` and `day.end` (the day's bounds in ms) in scope. `timeline-done` lists tasks done in other notes, `notes` being a list of `{ path, tasks }`. That list comes from a resource in your own [recipe](recipes.md), here a `tasks/done` that reads the tasks ticked between two times:
 
 ```
 <timeline query="file.inFolder('Daily')" limit={4}>
  <Boundary>
-  <Read name="done" from="cocytus/completions" start={day.start} end={day.end} query="file.inFolder('Projects')"/>
+  <Read name="done" from="tasks/done" start={day.start} end={day.end} query="file.inFolder('Projects')"/>
   <timeline-done notes={done}/>
   <template:error/>
  </Boundary>
 </timeline>
 ```
 
-The `Boundary` keeps the days showing while the done lists load, and shows none if the recipe isn't installed.
+The `Boundary` keeps the days showing while the done lists load, and shows none if the resource isn't installed.

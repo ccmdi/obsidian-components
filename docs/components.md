@@ -62,7 +62,7 @@ The building blocks:
 
 The built-in components are written the same way, in [`src/markup/compositions/`](../src/markup/compositions). They're the best examples to copy from.
 
-Queries are Obsidian Bases: a base file and view (`Life/Books.base#Reading`) or a filter (`file.inFolder("Daily")`). The plugin adds `WHERE`, `SUM` and `UNLESS` on top.
+Queries are Obsidian Bases: a base file and view (`Reading.base#Current`) or a filter (`file.inFolder("Daily")`). The plugin adds `WHERE`, `SUM` and `UNLESS` on top.
 
 ## Checking components
 
