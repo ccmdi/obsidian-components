@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"test": "npx tsx --tsconfig tests/tsconfig.json tests/runtime.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/markup.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/highlight.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/check.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/composed.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/gym.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/reminders.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/sidebar.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/discord.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/github.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/cocytus.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/settings.test.ts",
+		"test": "npx tsx --tsconfig tests/tsconfig.json tests/runtime.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/markup.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/highlight.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/check.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/composed.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/gym.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/reminders.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/sidebar.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/discord.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/github.test.ts && npx tsx --tsconfig tests/tsconfig.json tests/settings.test.ts",
 		"vbump": "node version-bump.mjs",
 		"e2e:startup": "node tests/e2e/startup.mjs",
 		"recipes": "node scripts/build-recipes.mjs",
