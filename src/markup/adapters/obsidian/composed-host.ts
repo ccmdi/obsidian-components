@@ -12,6 +12,11 @@ import { ScriptHost } from './script';
 import { highlightFences } from './code-highlight';
 
 const fence = 'component';
+/** Live Preview turns a block back into its source on a press anywhere in it, so a press on a control goes no further than the block. */
+const pressEvents = ['click', 'mousedown', 'pointerdown', 'touchstart', 'touchend'] as const;
+const keepControlPresses = (event: Event) => {
+    if ((event.target as Element).closest?.('input, button, select, textarea')) event.stopPropagation();
+};
 
 /** What the plugin lends the host from its own side: the grid library, the modal classes the dialogs open, and what a script runs with. */
 export interface Libraries {
@@ -42,6 +47,7 @@ export class ComposedHost {
             const owner = this.runtime.lifetime.child(),
                 child = new MarkdownRenderChild(el);
             child.register(() => owner.dispose());
+            for (const type of pressEvents) child.registerDomEvent(el, type, keepControlPresses);
             ctx.addChild(child);
             return this.host(
                 { path: ctx.sourcePath, text, lineOffset: (ctx.getSectionInfo(el)?.lineStart ?? -1) + 1 },

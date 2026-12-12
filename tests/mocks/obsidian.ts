@@ -63,6 +63,10 @@ export class MarkdownRenderChild {
     register(dispose: () => void): void {
         this.disposers.push(dispose);
     }
+    registerDomEvent(el: HTMLElement, type: string, listener: (event: Event) => void): void {
+        el.addEventListener(type, listener);
+        this.register(() => el.removeEventListener(type, listener));
+    }
     unload(): void {
         this.disposers.splice(0).forEach(dispose => dispose());
     }

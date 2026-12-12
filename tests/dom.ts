@@ -109,6 +109,13 @@ class FakeElement extends FakeNode {
         const box = this.box;
         return { ...box, right: box.left + box.width, bottom: box.top + box.height };
     }
+    /** The nearest of itself and its ancestors whose tag is one of a comma-separated list of tag names. */
+    closest(tags: string): FakeElement | null {
+        const names = tags.split(',').map(name => name.trim());
+        for (let at: FakeNode | null = this; at; at = at.parentNode)
+            if (at instanceof FakeElement && names.includes(at.localName)) return at;
+        return null;
+    }
     contains(node: FakeNode | null): boolean {
         for (let at = node; at; at = at.parentNode) if (at === this) return true;
         return false;

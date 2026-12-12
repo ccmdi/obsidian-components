@@ -249,6 +249,33 @@ async function main() {
         }
     });
 
+    await test('a note block keeps a press on a control from reaching the editor, and lets any other press through', async () => {
+        const h = await hosting();
+        try {
+            const { el } = await h.block(
+                '<html:label><html:input type="text"/><html:select/><html:button><html:b>go</html:b></html:button><html:textarea/><html:span>x</html:span></html:label>',
+            );
+            await settle();
+            const [, input, select, button, bold, textarea, span] = el.elements();
+            const stops = (target: unknown) =>
+                ['click', 'mousedown', 'pointerdown', 'touchstart', 'touchend'].map(name => {
+                    let stopped = false;
+                    el.dispatch(name, {
+                        target,
+                        stopPropagation: () => {
+                            stopped = true;
+                        },
+                    });
+                    return stopped;
+                });
+            for (const control of [input, select, button, bold, textarea])
+                assert.deepEqual(stops(control), Array(5).fill(true));
+            assert.deepEqual(stops(span), Array(5).fill(false));
+        } finally {
+            h.dispose();
+        }
+    });
+
     await test('a sidebar keeps its source and the state its markup writes in its view state, asks for the workspace to be saved, and takes new state in place', async () => {
         const h = await hosting();
         try {
