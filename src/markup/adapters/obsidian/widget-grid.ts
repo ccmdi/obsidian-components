@@ -1,6 +1,7 @@
 import type { App } from 'obsidian';
 import type Muuri from 'muuri';
 import { Closure, NodeDriver } from '../../view/model';
+import { whenQuiet } from '../../view/quiet';
 
 const MARGIN = 4;
 
@@ -23,7 +24,7 @@ export function widgetGrid(app: App, Grid: typeof Muuri): NodeDriver {
         make(props, owner, doc, _anchor, act) {
             const win = doc.defaultView!;
             let latest = props,
-                loaded = false,
+                stage: 'placing' | 'drawing' | 'drawn' = 'placing',
                 filled = false;
             const columns = () => Math.max(1, Math.floor(Number(latest.columns)));
             const bound = (name: string) => (latest[name] as Closure).body.length > 0;
@@ -124,7 +125,24 @@ export function widgetGrid(app: App, Grid: typeof Muuri): NodeDriver {
                 muuri?.refreshItems();
                 muuri?.layout(false);
             });
-            /** Muuri holds the items in the order they are placed in, each sized to its column, and lays them out; the first such layout shows them and hides the skeleton at once. */
+            /** The skeleton lifts two frames after a layout of the items at their drawn sizes, unless the grid has been hidden since. */
+            const uncover = () => {
+                grid.classList.remove('transitions-enabled');
+                muuri!.refreshItems();
+                muuri!.layout(false);
+                win.requestAnimationFrame(() =>
+                    win.requestAnimationFrame(() => {
+                        if (!container.getClientRects().length) return;
+                        grid.classList.add('initial-load-done', 'transitions-enabled');
+                        skeleton.style.display = 'none';
+                    }),
+                );
+            };
+            const drawn = () => {
+                stage = 'drawn';
+                uncover();
+            };
+            /** Muuri holds the items in the order they are placed in, each sized to its column, and lays them out; the skeleton stays until the items first go quiet. */
             const sync = () => {
                 if (!container.isConnected || !container.getClientRects().length) return;
                 const placed = items(),
@@ -158,23 +176,17 @@ export function widgetGrid(app: App, Grid: typeof Muuri): NodeDriver {
                     );
                 grown.refreshItems();
                 grown.layout(true);
-                if (loaded) return;
-                loaded = true;
-                grid.classList.add('initial-load-done');
-                skeleton.style.display = 'none';
-                win.setTimeout(() => grid.classList.add('transitions-enabled'), 50);
+                if (stage !== 'placing') return;
+                stage = 'drawing';
+                if (placed.length) whenQuiet(grid, owner, drawn);
+                else drawn();
             };
             const visibilityObserver = new win.IntersectionObserver(
                 entries =>
                     entries.forEach(entry => {
-                        if (!entry.isIntersecting) return;
-                        if (!loaded || !muuri) return sync();
-                        grid.classList.remove('transitions-enabled');
-                        muuri.refreshItems();
-                        muuri.layout(false);
-                        win.requestAnimationFrame(() =>
-                            win.requestAnimationFrame(() => grid.classList.add('transitions-enabled')),
-                        );
+                        if (!entry.isIntersecting) skeleton.style.display = 'grid';
+                        else if (stage === 'placing') sync();
+                        else if (stage === 'drawn') uncover();
                     }),
                 { threshold: 0.01 },
             );

@@ -1,28 +1,7 @@
 import { App, Component, MarkdownRenderer } from 'obsidian';
-import { Lifetime } from '../../kernel/lifetime';
 import { drawing } from '../../view/drawing';
 import { NodeDriver } from '../../view/model';
-
-const QUIET_MS = 50;
-
-/** Gives an element a class once nothing in it has changed for a while. */
-function settle(element: HTMLElement, settled: string, lifetime: Lifetime): void {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new MutationObserver(() => quiet());
-    const quiet = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-            observer.disconnect();
-            element.classList.add(settled);
-        }, QUIET_MS);
-    };
-    observer.observe(element, { childList: true, subtree: true, attributes: true });
-    quiet();
-    lifetime.own(() => {
-        clearTimeout(timer);
-        observer.disconnect();
-    });
-}
+import { whenQuiet } from '../../view/quiet';
 
 /** The forms of the markdown element, its `markdownForm` Arg type. */
 export const markdownForm = (value: unknown): boolean => value === 'inline' || value === 'block';
@@ -76,7 +55,7 @@ export function markdownElement(app: App): NodeDriver {
                 });
                 if (typeof settled === 'string' && !into.classList.contains(settled))
                     void rendered.then(() => {
-                        if (!current.disposed) settle(into, settled, current);
+                        if (!current.disposed) whenQuiet(into, current, () => into.classList.add(settled));
                     });
             };
             render(props);

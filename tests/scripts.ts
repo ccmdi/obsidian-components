@@ -30,21 +30,6 @@ export const untrusted: ScriptHost = {
     },
 };
 
-/** A MutationObserver that sees no change, for the length of a test. */
-async function quietObserver(run: () => Promise<void>): Promise<void> {
-    const global = globalThis as { MutationObserver?: unknown },
-        before = global.MutationObserver;
-    global.MutationObserver = class {
-        observe() {}
-        disconnect() {}
-    };
-    try {
-        await run();
-    } finally {
-        global.MutationObserver = before;
-    }
-}
-
 /** The script element over a host whose api records what a script hands it and counts its runs, mounting scripts for `Notes/Here.md`. */
 function scriptHarness() {
     const h = harness(),
@@ -322,33 +307,32 @@ api.cleanup(() => api.record('cleanup ' + api.run)); if (api.run === 1) api.refr
         assert.equal(s.events[1], ']]> </obsidian:script> {x} <b> &amp; <![[ `${1}`');
         s.dispose();
     });
-    await test('block markdown draws into the element its call renders in with no wrapper or styling, renders again on new text and settles once', () =>
-        quietObserver(async () => {
-            const h = harness(),
-                text = new Cell('one'),
-                shown = new Cell(true);
-            h.registry.resources.set('vault/text', text.read);
-            h.registry.resources.set('vault/shown', shown.read);
-            h.element('obsidian/markdown', markdownElement({} as never));
-            h.registry.schemas.set('obsidian/markdownForm', markdownForm);
-            const { el } = h.mount(
-                '<Read name="t" from="text"/><Read name="s" from="shown"/><html:div class="box"><obsidian:markdown when={s} form="block" text={t} source="N.md" settled="ready"/></html:div>',
-            );
-            await ticks();
-            assert.equal(el.innerHTML, '<div class="box"><p>one</p></div>');
-            await wait(60);
-            assert.equal(el.innerHTML, '<div class="box ready"><p>one</p></div>');
-            text.set('two');
-            await settle();
-            assert.equal(el.innerHTML, '<div class="box ready"><p>two</p></div>');
-            shown.set(false);
-            await settle();
-            assert.equal(el.innerHTML, '<div class="box"></div>');
-            const { el: wrong } = h.mount('<obsidian:markdown form="table" text="x"/>');
-            await settle();
-            assert.match(wrong.innerHTML, /obsidian\/markdown\.form requires markdownForm/);
-            h.dispose();
-        }));
+    await test('block markdown draws into the element its call renders in with no wrapper or styling, renders again on new text and settles once', async () => {
+        const h = harness(),
+            text = new Cell('one'),
+            shown = new Cell(true);
+        h.registry.resources.set('vault/text', text.read);
+        h.registry.resources.set('vault/shown', shown.read);
+        h.element('obsidian/markdown', markdownElement({} as never));
+        h.registry.schemas.set('obsidian/markdownForm', markdownForm);
+        const { el } = h.mount(
+            '<Read name="t" from="text"/><Read name="s" from="shown"/><html:div class="box"><obsidian:markdown when={s} form="block" text={t} source="N.md" settled="ready"/></html:div>',
+        );
+        await ticks();
+        assert.equal(el.innerHTML, '<div class="box"><p>one</p></div>');
+        await wait(60);
+        assert.equal(el.innerHTML, '<div class="box ready"><p>one</p></div>');
+        text.set('two');
+        await settle();
+        assert.equal(el.innerHTML, '<div class="box ready"><p>two</p></div>');
+        shown.set(false);
+        await settle();
+        assert.equal(el.innerHTML, '<div class="box"></div>');
+        const { el: wrong } = h.mount('<obsidian:markdown form="table" text="x"/>');
+        await settle();
+        assert.match(wrong.innerHTML, /obsidian\/markdown\.form requires markdownForm/);
+        h.dispose();
+    });
     await test('a note link finds its note by path, then path with .md, then basename, splits a heading after a # past the start and follows renames and edits', () => {
         const v = notesVault({
             Seeds: '',
@@ -429,56 +413,54 @@ api.cleanup(() => api.record('cleanup ' + api.run)); if (api.run === 1) api.refr
         h.registry.schemas.set('obsidian/markdownForm', markdownForm);
         return { ...h, ...v };
     };
-    await test('a note embed draws a container with the whole note or a heading section, fades in once settled and follows edits to its note', () =>
-        quietObserver(async () => {
-            const e = embeds({ 'Garden/Beds.md': 'Intro\n## Soil\nloam\n## Water\ndaily', 'Plans.md': '' });
-            const whole = e.mount('<note-embed target="Beds"/>'),
-                section = e.mount('<note-embed target="Garden/Beds#Soil"/>'),
-                empty = e.mount('<note-embed target="Plans"/>');
-            await ticks();
-            const container = (path: string, inner: string, ready = '') =>
-                `<div class="note-embed-container${ready}" data-embed-target="${path}">${inner}</div>`;
-            assert.deepEqual(
-                [whole.el.innerHTML, section.el.innerHTML, empty.el.innerHTML],
-                [
-                    container('Garden/Beds.md', '<p>Intro\n## Soil\nloam\n## Water\ndaily</p>'),
-                    container('Garden/Beds.md', '<p>loam</p>'),
-                    container('Plans.md', '<p></p>'),
-                ],
-            );
-            await wait(60);
-            assert.equal(section.el.innerHTML, container('Garden/Beds.md', '<p>loam</p>', ' note-embed-ready'));
-            e.edit('Garden/Beds.md', 'Intro\n## Soil\nclay\n## Water\ndaily');
-            await settle();
-            assert.deepEqual(
-                [whole.el.innerHTML, section.el.innerHTML],
-                [
-                    container('Garden/Beds.md', '<p>Intro\n## Soil\nclay\n## Water\ndaily</p>', ' note-embed-ready'),
-                    container('Garden/Beds.md', '<p>clay</p>', ' note-embed-ready'),
-                ],
-            );
-            e.dispose();
-        }));
-    await test('a note embed shows its errors: a missing note, a missing heading in a container that never shows, and an embed of a note it is already inside', () =>
-        quietObserver(async () => {
-            const e = embeds({ 'Garden/Beds.md': '## Soil\nloam' });
-            const missing = e.mount('<note-embed target="Nowhere"/>'),
-                heading = e.mount('<note-embed target="Beds#Roots"/>'),
-                circular = e.mount('<note-embed target="Beds"/>');
-            const around = circular.doc.createElement('div');
-            around.setAttribute('class', 'note-embed-container');
-            around.setAttribute('data-embed-target', 'Garden/Beds.md');
-            around.append(circular.el);
-            await settle();
-            await wait(60);
-            assert.deepEqual(
-                [missing.el.innerHTML, heading.el.innerHTML, circular.el.innerHTML],
-                [
-                    '<div class="note-embed-error">Note not found: Nowhere</div>',
-                    '<div class="note-embed-container" data-embed-target="Garden/Beds.md"><div class="note-embed-error">Heading not found: Roots</div></div>',
-                    '<div class="note-embed-error">Circular embed detected: Beds</div>',
-                ],
-            );
-            e.dispose();
-        }));
+    await test('a note embed draws a container with the whole note or a heading section, fades in once settled and follows edits to its note', async () => {
+        const e = embeds({ 'Garden/Beds.md': 'Intro\n## Soil\nloam\n## Water\ndaily', 'Plans.md': '' });
+        const whole = e.mount('<note-embed target="Beds"/>'),
+            section = e.mount('<note-embed target="Garden/Beds#Soil"/>'),
+            empty = e.mount('<note-embed target="Plans"/>');
+        await ticks();
+        const container = (path: string, inner: string, ready = '') =>
+            `<div class="note-embed-container${ready}" data-embed-target="${path}">${inner}</div>`;
+        assert.deepEqual(
+            [whole.el.innerHTML, section.el.innerHTML, empty.el.innerHTML],
+            [
+                container('Garden/Beds.md', '<p>Intro\n## Soil\nloam\n## Water\ndaily</p>'),
+                container('Garden/Beds.md', '<p>loam</p>'),
+                container('Plans.md', '<p></p>'),
+            ],
+        );
+        await wait(60);
+        assert.equal(section.el.innerHTML, container('Garden/Beds.md', '<p>loam</p>', ' note-embed-ready'));
+        e.edit('Garden/Beds.md', 'Intro\n## Soil\nclay\n## Water\ndaily');
+        await settle();
+        assert.deepEqual(
+            [whole.el.innerHTML, section.el.innerHTML],
+            [
+                container('Garden/Beds.md', '<p>Intro\n## Soil\nclay\n## Water\ndaily</p>', ' note-embed-ready'),
+                container('Garden/Beds.md', '<p>clay</p>', ' note-embed-ready'),
+            ],
+        );
+        e.dispose();
+    });
+    await test('a note embed shows its errors: a missing note, a missing heading in a container that never shows, and an embed of a note it is already inside', async () => {
+        const e = embeds({ 'Garden/Beds.md': '## Soil\nloam' });
+        const missing = e.mount('<note-embed target="Nowhere"/>'),
+            heading = e.mount('<note-embed target="Beds#Roots"/>'),
+            circular = e.mount('<note-embed target="Beds"/>');
+        const around = circular.doc.createElement('div');
+        around.setAttribute('class', 'note-embed-container');
+        around.setAttribute('data-embed-target', 'Garden/Beds.md');
+        around.append(circular.el);
+        await settle();
+        await wait(60);
+        assert.deepEqual(
+            [missing.el.innerHTML, heading.el.innerHTML, circular.el.innerHTML],
+            [
+                '<div class="note-embed-error">Note not found: Nowhere</div>',
+                '<div class="note-embed-container" data-embed-target="Garden/Beds.md"><div class="note-embed-error">Heading not found: Roots</div></div>',
+                '<div class="note-embed-error">Circular embed detected: Beds</div>',
+            ],
+        );
+        e.dispose();
+    });
 }

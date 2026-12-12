@@ -54,8 +54,9 @@ class FakeElement extends FakeNode {
     };
     readonly classList = {
         contains: (token: string) => this.classes().includes(token),
-        add: (token: string) => {
-            if (!this.classes().includes(token)) this.setAttribute('class', [...this.classes(), token].join(' '));
+        add: (...tokens: string[]) => {
+            for (const token of tokens)
+                if (!this.classes().includes(token)) this.setAttribute('class', [...this.classes(), token].join(' '));
         },
         remove: (token: string) => {
             this.setAttribute(
@@ -180,21 +181,28 @@ class FakeDocument {
         setTimeout: typeof setTimeout;
         clearTimeout: typeof clearTimeout;
         ResizeObserver: unknown;
+        MutationObserver: unknown;
         requestAnimationFrame: (run: () => void) => unknown;
     };
     readonly body: FakeElement;
     /** Layout boxes by class, as a test lays elements out. */
     readonly boxes = new Map<string, { left: number; top: number; width: number; height: number }>();
     readonly listeners = new Map<string, Set<(event: unknown) => void>>();
+    private intersections = new Map<unknown, ((entries: { isIntersecting: boolean }[]) => void)[]>();
     constructor() {
         const doc = this;
         this.defaultView = {
             IntersectionObserver: class {
-                constructor() {
+                constructor(private notify: (entries: { isIntersecting: boolean }[]) => void) {
                     doc.observers++;
                 }
-                observe() {}
-                disconnect() {}
+                observe(target: unknown) {
+                    doc.intersections.set(target, [...(doc.intersections.get(target) ?? []), this.notify]);
+                }
+                disconnect() {
+                    for (const [target, notified] of doc.intersections)
+                        doc.intersections.set(target, notified.filter(notify => notify !== this.notify));
+                }
             },
             innerWidth: 1000,
             innerHeight: 800,
@@ -209,6 +217,10 @@ class FakeDocument {
                 }
                 disconnect() {}
             },
+            MutationObserver: class {
+                observe() {}
+                disconnect() {}
+            },
             requestAnimationFrame: run => setTimeout(run, 0),
         };
         this.body = this.createElement('body');
@@ -219,6 +231,10 @@ class FakeDocument {
     }
     removeEventListener(name: string, listener: (event: unknown) => void): void {
         this.listeners.get(name)?.delete(listener);
+    }
+    /** An element entering or leaving view, as its IntersectionObservers hear it. */
+    intersect(target: FakeElement, isIntersecting: boolean): void {
+        for (const notify of this.intersections.get(target) ?? []) notify([{ isIntersecting }]);
     }
     /** An event bubbling from an element up through its ancestors to the document. */
     dispatch(name: string, target: FakeElement, event: Record<string, unknown> = {}): void {

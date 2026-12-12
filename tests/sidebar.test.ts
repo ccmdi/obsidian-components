@@ -413,7 +413,7 @@ async function main() {
         store.dispose();
     });
 
-    await test("the widget grid gives Muuri its configuration and masonry, holds the items in their order, reports a drag's new order through its action, and goes with its call", async () => {
+    await test("the widget grid gives Muuri its configuration and masonry, holds the items in their order under its skeleton until they are laid out and again while out of view, reports a drag's new order through its action, and goes with its call", async () => {
         const h = await hosting();
         try {
             const { el, doc } = await h.sidebar({
@@ -454,8 +454,18 @@ async function main() {
             });
             assert.equal(gridEl.getAttribute('data-initial-load-complete'), 'true');
             assert.equal(byClass(el, 'widget-skeleton').length, 3);
+            const container = byClass(el, 'widget-space-container')[0],
+                skeleton = byClass(el, 'widget-space-skeleton')[0];
             await wait(60);
+            await settle();
             assert.equal(gridEl.getAttribute('class'), 'widget-space-grid initial-load-done transitions-enabled');
+            assert.equal(skeleton.style.display, 'none');
+            doc.intersect(container, false);
+            assert.equal(skeleton.style.display, 'grid');
+            doc.intersect(container, true);
+            assert.equal(skeleton.style.display, 'grid');
+            await settle();
+            assert.equal(skeleton.style.display, 'none');
             grid.dragged(2, 0);
             await settle();
             assert.deepEqual(
@@ -632,6 +642,8 @@ async function main() {
                     { id: 'w2', component: 'weather', args: { city: 'Rome' } },
                 ],
             });
+            await wait(60);
+            await settle();
             const item = (id: string, body: string, key: string) =>
                 `<div class="widget-item in-sidebar" data-widget-id="${id}"><div class="widget-content component" data-widget-id="${id}" data-component-key="${key}">${body}</div></div>`;
             const missing = item(
