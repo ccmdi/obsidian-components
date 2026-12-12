@@ -36,6 +36,14 @@ export function noteProperty(app: App): Resource<NoteProperty, unknown> {
     };
 }
 
+const locations = new WeakMap<TFile, Map<string, PropertyLocation>>();
+
+/** A note property as this plugin last wrote it, while the metadata cache has yet to report that write. */
+export function unreportedWrite(file: TFile, property: string): { value: unknown } | undefined {
+    const location = locations.get(file)?.get(property);
+    return location?.unreported ? { value: location.value } : undefined;
+}
+
 class PropertyLocation extends Cell {
     /** Values this Location wrote that the metadata cache has yet to report. */
     private written: unknown[] = [];
@@ -47,6 +55,9 @@ class PropertyLocation extends Cell {
         value: unknown,
     ) {
         super(value);
+    }
+    get unreported(): boolean {
+        return this.written.length > 0;
     }
     /** What the metadata cache reports: an own write still on its way back is not news, anything else is an outside change. */
     observe(value: unknown): void {
@@ -101,7 +112,12 @@ export function propertyLocation(app: App): Resource<NoteProperty, Handle> {
                 throw new Error(`Invalid property name ${input.property}`);
             const file = noteFile(app, input.path),
                 read = () => frontmatterValue(app, file, input.property);
-            const location = new PropertyLocation(app, file, input.property, read());
+            const location = new PropertyLocation(app, file, input.property, read()),
+                byProperty = locations.get(file) ?? new Map<string, PropertyLocation>();
+            locations.set(file, byProperty.set(input.property, location));
+            lifetime.own(() => {
+                if (byProperty.get(input.property) === location) byProperty.delete(input.property);
+            });
             location.read.open(
                 undefined,
                 Sink.contramap(sink, () => location.handle()),

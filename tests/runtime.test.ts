@@ -10,6 +10,7 @@ import { TFile } from './mocks/obsidian';
 import { headerSize, mediaSize } from '../src/markup/adapters/obsidian/media';
 import { Cell, Handle, same } from '../src/markup/kernel/cell';
 import { noteProperty, propertyLocation } from '../src/markup/adapters/obsidian/properties';
+import { noteRow } from '../src/markup/adapters/obsidian/rows';
 import { compileExpression } from '../src/markup/expression';
 import { Evaluator } from '../src/markup/view/evaluate';
 import { Registry } from '../src/markup/view/registry';
@@ -832,6 +833,33 @@ async function main() {
         assert.deepEqual(handle().value, [{ done: true }, { done: false }]);
         lease.release();
         store.dispose();
+    });
+    await test('a query row reads a property as its location wrote it until the metadata cache reports the write, then as the cache has it', async () => {
+        const store = new ResourceStore(),
+            vault = notes({ 'Card.md': { status: 'todo' } }, tick);
+        let reported: Record<string, unknown> = { status: 'todo' };
+        const app = {
+            ...vault.app,
+            metadataCache: { ...vault.app.metadataCache, getFileCache: () => ({ frontmatter: reported }) },
+        };
+        const lease = store.acquire(propertyLocation(app), { path: 'Card.md', property: 'status' });
+        const handle = () => (lease.snapshot as { value: Handle }).value,
+            row = noteRow(app, { file: app.vault.getAbstractFileByPath('Card.md'), value: () => undefined }, new Set());
+        const cache = [...vault.listeners];
+        vault.listeners.clear();
+        await handle().location.commit(handle().revision, { op: 'set', value: 'done' });
+        assert.equal(row.status, 'done');
+        cache.forEach(listener => vault.listeners.add(listener));
+        reported = { status: 'done' };
+        vault.set('Card.md', reported);
+        reported = { status: 'archived' };
+        assert.equal(row.status, 'archived');
+        vault.listeners.clear();
+        await handle().location.commit(handle().revision, { op: 'set', value: 'todo' });
+        assert.equal(row.status, 'todo');
+        lease.release();
+        store.dispose();
+        assert.equal(row.status, 'archived');
     });
     await test('a cell takes patches at a path from one read in turn and refuses one read before a change of its whole value', async () => {
         const cell = new Cell<unknown>({ open: false, tally: { n: 1 } }),

@@ -1,6 +1,7 @@
 import { App, getAllTags, TFile } from 'obsidian';
 import { BaseQuerySpec, FeedEntry, queryEntries, specWeight, trackAppFeeds } from './bases';
 import { Publication, Resource } from '../../kernel/resources';
+import { unreportedWrite } from './properties';
 
 const baseNamespaces = ['note', 'formula', 'file'];
 /** A query summing open tasks: what weighs a note by them in the query grammar. */
@@ -55,6 +56,11 @@ export function noteRow(
             if (Object.prototype.hasOwnProperty.call(own, member)) {
                 read.add(member);
                 return own[member]();
+            }
+            const written = unreportedWrite(file, member);
+            if (written) {
+                read.add(member);
+                return written.value;
             }
             const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
             if (frontmatter && Object.prototype.hasOwnProperty.call(frontmatter, member)) {
