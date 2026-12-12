@@ -527,7 +527,9 @@ async function main() {
  <Arg name="none" type="any" default={null}/><Arg name="content" type="view"/>
  <Arg name="lazy" type="any" default={if(true, 7, host.path)}/><Arg name="missing" type="any" default={undefined}/>
  <Arg name="failed" type="any" default={missingFunction()}/><html:p/></Component>
-<Preset name="fern" of="plant" label="Fern" height={7}/>`,
+<Preset name="fern" of="plant" label="Fern" height={7}/>
+<Component name="leaf" part={true}><html:p/></Component>
+<Preset name="frond" of="leaf"/>`,
             },
             'vault',
         );
@@ -552,7 +554,14 @@ async function main() {
                 { name: 'missing', type: 'any', required: false, default: undefined },
                 { name: 'failed', type: 'any', required: false },
             ],
+            placeable: true,
         });
+        assert.deepEqual(
+            ['vault/leaf', 'vault/frond', 'std/kanban-card', 'std/flyout'].map(
+                id => entries().find(entry => entry.id === id)!.placeable,
+            ),
+            [false, false, false, false],
+        );
         assert.deepEqual(
             [fern.title, fern.icon, fern.description, fern.args.slice(0, 2)],
             [
@@ -607,6 +616,7 @@ async function main() {
             title: 'Plant',
             icon: null,
             description: 'A plant',
+            placeable: true,
             args: [
                 { name: 'name', type: 'string', required: true },
                 { name: 'height', type: 'number', required: false, default: 3 },
@@ -707,11 +717,15 @@ async function main() {
                     'Add Widget',
                     [
                         'calendar',
+                        'stat-chart',
                         'clock',
                         'countdown',
+                        'kanban',
                         'launcher',
                         'media',
                         'navigate',
+                        'note-embed',
+                        'panel-cards',
                         'places',
                         'plant',
                         'progress-bar',
@@ -719,7 +733,11 @@ async function main() {
                         'property-status',
                         'random-media',
                         'reminders',
+                        'row-cards',
+                        'sprout',
+                        'tile-cards',
                         'timeline',
+                        'analytics',
                     ],
                 ],
             );

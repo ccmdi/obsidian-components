@@ -1,4 +1,4 @@
-<Component name="collapsible">
+<Component name="collapsible" part={true}>
  <Arg name="class" type="string" default=""/>
  <Arg name="headerClass" type="string" default=""/>
  <Arg name="bodyClass" type="string" default=""/>

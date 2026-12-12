@@ -1,4 +1,4 @@
-<Component name="inline-markdown">
+<Component name="inline-markdown" part={true}>
  <Arg name="text" type="string" required={true}/>
  <Arg name="source" type="string" default=""/>
  <Each items={inlineTokens(args.text)} as="token" key={index}>
@@ -7,7 +7,7 @@
   <inline-leaf when={token.kind != "strong" && token.kind != "em"} token={token} source={args.source}/>
  </Each>
 </Component>
-<Component name="inline-leaf">
+<Component name="inline-leaf" part={true}>
  <Arg name="token" type="record" required={true}/>
  <Arg name="source" type="string" default=""/>
  <Choose when={args.token.kind == "text"}>{args.token.text}</Choose>

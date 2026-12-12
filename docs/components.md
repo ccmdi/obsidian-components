@@ -46,7 +46,7 @@ A `Component` is written in full. `Arg` declares its arguments, read as `args.x`
 
 Then any note can use `<book-progress/>`. A `.css` file in the same folder is loaded with them.
 
-A `Component` can also have a `title` and an `icon` (a [Lucide](https://lucide.dev) name), which the pickers and its sidebar tab show instead of its name and a puzzle piece. A `Preset` shows the icon and description of the component it presets.
+A `Component` can also have a `title` and an `icon` (a [Lucide](https://lucide.dev) name), which the pickers and its sidebar tab show instead of its name and a puzzle piece. A `Preset` shows the icon and description of the component it presets. `part={true}` marks a component that's only a piece of other components, so the pickers leave it out.
 
 The building blocks:
 

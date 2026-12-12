@@ -1,4 +1,4 @@
-<Component name="note-embed" title="Note Embed" icon="file-text">
+<Component name="note-embed" title="Note Embed" icon="file-text" description="Embed another note using Obsidian's native rendering">
  <Arg name="target" type="string" required={true}/>
  <Read name="link" from="obsidian/noteLink" target={args.target}/>
  <Choose when={link.path == null}>

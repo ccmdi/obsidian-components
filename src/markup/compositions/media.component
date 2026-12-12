@@ -35,7 +35,7 @@
  </Choose>
 </Component>
 <Preset name="random-media" of="media"/>
-<Component name="media-pick">
+<Component name="media-pick" part={true}>
  <Arg name="files" type="list" required={true}/>
  <Arg name="pick" type="any"/>
  <Arg name="bind" type="record" required={true}/>
@@ -50,7 +50,7 @@
  </html:select>
  <media-view path={path} centered={args.centered}/>
 </Component>
-<Component name="media-view">
+<Component name="media-view" part={true}>
  <Arg name="path" type="string" required={true}/>
  <Arg name="centered" type="boolean" default={false}/>
  <Choose when={args.centered}><Host class="media-centered"/></Choose>

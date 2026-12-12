@@ -49,7 +49,7 @@
   </Choose>
  </html:div>
 </Component>
-<Component name="launcher-tile">
+<Component name="launcher-tile" part={true}>
  <Arg name="title" type="string" required={true}/>
  <Arg name="icon" type="string" required={true}/>
  <Arg name="label" type="boolean" default={false}/>
@@ -69,7 +69,7 @@
   <Slot name="content"/>
  </html:button>
 </Component>
-<Component name="launcher-flyout">
+<Component name="launcher-flyout" part={true}>
  <Arg name="group" type="record" required={true}/>
  <Arg name="limit" type="number" required={true}/>
  <Arg name="counts" type="record" required={true}/>
@@ -90,7 +90,7 @@
   </html:div>
  </html:div>
 </Component>
-<Component name="launcher-entry">
+<Component name="launcher-entry" part={true}>
  <Arg name="item" type="record" required={true}/>
  <Arg name="count" type="number" default={0}/>
  <Arg name="pick" type="action"/>
@@ -102,14 +102,14 @@
   <pill class="launcher-flyout-entry-count" when={args.count > 0}>{if(args.count > 99, "99+", args.count)}</pill>
  </html:div>
 </Component>
-<Component name="launcher-chips">
+<Component name="launcher-chips" part={true}>
  <Arg name="items" type="list" required={true}/>
  <Arg name="content" type="view" let:item="record"/>
  <html:div class="launcher-chip-row" when={length(args.items) > 0}>
   <Each items={args.items} as="item" key={index}><Slot name="content" item={item}/></Each>
  </html:div>
 </Component>
-<Component name="launcher-chip">
+<Component name="launcher-chip" part={true}>
  <Arg name="item" type="record" required={true}/>
  <html:div class="launcher-chip">
   <On event="click"><Invoke command="obsidian/openBookmark" item={args.item} newTab={event.ctrlKey || event.metaKey}/></On>

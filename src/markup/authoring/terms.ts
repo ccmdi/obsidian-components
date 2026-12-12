@@ -59,7 +59,10 @@ export interface Arg {
     default?: ArgDefault;
     params: Record<string, string>;
 }
-/** What a person sees of a definition: `title` and `icon` name it in pickers and sidebar tabs, `description` is the line a picker shows under it. */
+/**
+ * What a person sees of a definition: `title` and `icon` name it in pickers and sidebar tabs, `description` is the line a picker shows under it. A
+ * `part` is only placed inside other components, so the pickers leave it out.
+ */
 export interface Definition {
     id: string;
     args: Record<string, Arg>;
@@ -71,6 +74,7 @@ export interface Definition {
     description?: string;
     title?: string;
     icon?: string;
+    part?: true;
 }
 export interface Program {
     source: Source;

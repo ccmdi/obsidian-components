@@ -11,8 +11,8 @@ export interface CatalogArg {
     default?: unknown;
 }
 /**
- * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name), and its
- * icon, description and arguments through its presets.
+ * A registered definition as plain data: its id, the name a note's call reaches it by, the title a person sees it by (its own, else that name), its
+ * icon, description and arguments through its presets, and whether a person can place it on its own from a picker.
  */
 export interface CatalogEntry {
     id: string;
@@ -21,6 +21,7 @@ export interface CatalogEntry {
     icon: string | null;
     description: string | null;
     args: CatalogArg[];
+    placeable: boolean;
 }
 
 /** The catalog of definitions, published again whenever one is registered, replaced or removed. */
@@ -74,6 +75,7 @@ function entry(registry: Registry, definition: Definition): CatalogEntry {
         icon: chain.find(def => def.icon)?.icon ?? null,
         description: chain.find(def => def.description)?.description ?? null,
         args,
+        placeable: !chain.some(def => def.part),
     };
 }
 

@@ -7,7 +7,7 @@
  <Let name="widgets" value={list(if(kept, args.layout.value, args.layout))}/>
  <Let name="names" value={pluck(widgets, "component")}/>
  <Let name="saved" value={pluck(widgets, "args")}/>
- <Let name="choices" value={except(except(catalog, "description", array("")), "name", array("widget-space"))}/>
+ <Let name="choices" value={except(where(catalog, "placeable", true), "name", array("widget-space"))}/>
  <obsidian:widget-grid columns={args.columns}>
   <On event="add" when={kept}>
    <Invoke command="obsidian/pick" title="Add Widget" items={choices}/>

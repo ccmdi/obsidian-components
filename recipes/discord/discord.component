@@ -44,7 +44,7 @@
  </html:div>
  <html:div class="discord-tooltip"/>
 </Component>
-<Component name="activity">
+<Component name="activity" part={true}>
  <Arg name="activity" type="record" required={true}/>
  <Choose when={args.activity.application != null}>
   <Read name="icon" from="icon" application={args.activity.application}/>
@@ -52,7 +52,7 @@
   <Else><card activity={args.activity} artwork={args.activity.artwork}/></Else>
  </Choose>
 </Component>
-<Component name="card">
+<Component name="card" part={true}>
  <Arg name="activity" type="record" required={true}/>
  <Arg name="artwork" type="string"/>
  <html:div class="discord-activity-card" data-key={args.activity.key}>
@@ -68,7 +68,7 @@
   </html:div>
  </html:div>
 </Component>
-<Component name="artwork">
+<Component name="artwork" part={true}>
  <Arg name="address" type="string" required={true}/>
  <Arg name="title" type="string" required={true}/>
  <State name="loaded" initial={false}>
@@ -79,7 +79,7 @@
   </html:div>
  </State>
 </Component>
-<Component name="timer">
+<Component name="timer" part={true}>
  <Arg name="start" type="number" required={true}/>
  <Read name="now" from="obsidian/clock" interval={1000}/>
  <html:div class="activity-timer">{elapsed(args.start, now)}</html:div>

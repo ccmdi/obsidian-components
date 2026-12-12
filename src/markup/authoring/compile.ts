@@ -79,6 +79,17 @@ export function compile(source: Source): Program {
                       },
             ]),
         );
+    const flag = (node: MarkupElement, name: string): boolean => {
+        const value = values(node)[name];
+        const set = !value
+            ? false
+            : value.kind === 'literal'
+              ? value.value
+              : value.code.evaluate(() => {
+                    throw new Error(`${name} must be constant`);
+                });
+        return typeof set === 'boolean' ? set : fail(node, `${name} must be a boolean expression`);
+    };
     const literal = (node: MarkupElement, name: string, fallback?: string) => {
         const attr = node.attributes.find(a => a.name === name);
         if (!attr) {
@@ -423,14 +434,7 @@ export function compile(source: Source): Program {
                 if (name in args) fail(child, `Duplicate argument ${name}`);
                 if (name === 'when') fail(child, 'when is reserved for conditional rendering');
                 const attrs = values(child);
-                const required = attrs.required
-                    ? attrs.required.kind === 'literal'
-                        ? attrs.required.value
-                        : attrs.required.code.evaluate(() => {
-                              throw new Error('Required must be constant');
-                          })
-                    : false;
-                if (typeof required !== 'boolean') fail(child, 'required must be a boolean expression');
+                const required = flag(child, 'required');
                 const parameters = child.attributes.filter(a => a.name.startsWith('let:'));
                 for (const attr of child.attributes)
                     if (!['name', 'type', 'required', 'default'].includes(attr.name) && !attr.name.startsWith('let:'))
@@ -449,7 +453,7 @@ export function compile(source: Source): Program {
                     fail(child, 'Arg selects a default attribute or body, never both');
                 args[name] = {
                     type,
-                    required: required as boolean,
+                    required,
                     params: Object.fromEntries(parameters.map(a => [a.name.slice(4), a.value.text])),
                     default:
                         !child.selfClosing && closure
@@ -479,6 +483,7 @@ export function compile(source: Source): Program {
                     .filter(name => node.attributes.some(a => a.name === name))
                     .map(name => [name, literal(node, name)]),
             ),
+            ...(node.name === 'Component' && flag(node, 'part') ? { part: true } : {}),
         });
     }
     if (definitions.length && views.length)

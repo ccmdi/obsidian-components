@@ -24,7 +24,7 @@
   </Else>
  </Choose>
 </Component>
-<Component name="places-view">
+<Component name="places-view" part={true}>
  <Arg name="places" type="list" required={true}/>
  <Arg name="flags" type="boolean" required={true}/>
  <Arg name="table" type="boolean" required={true}/>

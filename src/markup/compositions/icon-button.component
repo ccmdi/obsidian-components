@@ -1,4 +1,4 @@
-<Component name="icon-button">
+<Component name="icon-button" part={true}>
  <Arg name="icon" type="string" required={true}/>
  <Arg name="label" type="string"/>
  <Arg name="click" type="action"/>

@@ -1,4 +1,4 @@
-<Component name="frame">
+<Component name="frame" part={true}>
  <Arg name="header" type="view"/>
  <Arg name="content" type="view"/>
  <html:div class="gym-routine-container">
@@ -6,7 +6,7 @@
   <html:div class="gym-routine-main"><Slot name="content"/></html:div>
  </html:div>
 </Component>
-<Component name="section">
+<Component name="section" part={true}>
  <Arg name="title" type="string" required={true}/>
  <Arg name="content" type="view"/>
  <html:div class="gym-routine-view-section">
@@ -14,7 +14,7 @@
   <Slot name="content"/>
  </html:div>
 </Component>
-<Component name="table">
+<Component name="table" part={true}>
  <Arg name="head" type="view"/>
  <Arg name="content" type="view"/>
  <html:div class="gym-routine-table-container">
@@ -24,7 +24,7 @@
   </html:table>
  </html:div>
 </Component>
-<Component name="otherwise">
+<Component name="otherwise" part={true}>
  <Arg name="value" type="any"/>
  <Arg name="fallback" type="string" required={true}/>
  {if(text(args.value) != null && args.value != 0 && args.value != false, args.value, args.fallback)}
@@ -78,7 +78,7 @@
   </Each>
  </frame>
 </Component>
-<Component name="set-field">
+<Component name="set-field" part={true}>
  <Arg name="value" type="any"/>
  <Arg name="target" type="any"/>
  <Arg name="change" type="action"/>
@@ -162,7 +162,7 @@
   </State>
  </State>
 </Component>
-<Component name="routine-card">
+<Component name="routine-card" part={true}>
  <Arg name="routine" type="record" required={true}/>
  <Arg name="open" type="action"/>
  <Arg name="edit" type="action"/>
@@ -176,7 +176,7 @@
   <html:div class="info"><html:strong>Exercises: </html:strong>{length(args.routine.exercises) + " exercises"}</html:div>
  </html:div>
 </Component>
-<Component name="routine-view">
+<Component name="routine-view" part={true}>
  <Arg name="routine" type="record" required={true}/>
  <Arg name="back" type="action"/>
  <Arg name="edit" type="action"/>
@@ -208,7 +208,7 @@
   </html:div>
  </html:div>
 </Component>
-<Component name="routine-form">
+<Component name="routine-form" part={true}>
  <Arg name="draft" type="record" required={true}/>
  <Arg name="editing" type="boolean" default={false}/>
  <Arg name="back" type="action"/>
@@ -268,7 +268,7 @@
   </html:div>
  </html:div>
 </Component>
-<Component name="day-button">
+<Component name="day-button" part={true}>
  <Arg name="letter" type="string" required={true}/>
  <Arg name="day" type="string" required={true}/>
  <Arg name="draft" type="record" required={true}/>
@@ -279,7 +279,7 @@
   {args.letter}
  </html:button>
 </Component>
-<Component name="exercise-field">
+<Component name="exercise-field" part={true}>
  <Arg name="draft" type="record" required={true}/>
  <Arg name="index" type="number" required={true}/>
  <Arg name="field" type="string" required={true}/>
@@ -363,7 +363,7 @@
   </section>
  </frame>
 </Component>
-<Component name="stat">
+<Component name="stat" part={true}>
  <Arg name="value" type="any"/>
  <Arg name="label" type="string" required={true}/>
  <html:div class="gym-stat-card">
@@ -371,7 +371,7 @@
   <html:div class="gym-stat-label">{args.label}</html:div>
  </html:div>
 </Component>
-<Component name="change">
+<Component name="change" part={true}>
  <Arg name="value" type="any"/>
  <Arg name="suffix" type="string" default=""/>
  <Arg name="places" type="number" default={0}/>

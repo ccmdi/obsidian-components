@@ -10,7 +10,7 @@
   <html:div class="c-cards-empty" when={length(args.items) == 0}>{args.empty}</html:div>
  </html:div>
 </Component>
-<Component name="row-card">
+<Component name="row-card" part={true}>
  <Arg name="path" type="string" default=""/>
  <Arg name="title" type="string" default=""/>
  <Arg name="cover" type="string"/>

@@ -1,4 +1,4 @@
-<Component name="filter-bar">
+<Component name="filter-bar" part={true}>
  <Arg name="items" type="list" required={true}/>
  <Arg name="status" type="string" default=""/>
  <Arg name="selected" type="string" default="all"/>
@@ -25,7 +25,7 @@
   </filter-memory>
  </html:div>
 </Component>
-<Component name="filter-memory">
+<Component name="filter-memory" part={true}>
  <Arg name="property" type="string" required={true}/>
  <Arg name="content" type="view" let:memory="any"/>
  <Choose when={args.property != ""}>

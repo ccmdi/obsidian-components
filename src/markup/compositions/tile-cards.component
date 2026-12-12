@@ -7,7 +7,7 @@
   <html:div class="c-cards-empty" when={length(args.items) == 0}>{args.empty}</html:div>
  </html:div>
 </Component>
-<Component name="tile-card">
+<Component name="tile-card" part={true}>
  <Arg name="path" type="string" default=""/>
  <Arg name="title" type="string"/>
  <Arg name="cover" type="string"/>

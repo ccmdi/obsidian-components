@@ -30,7 +30,7 @@
   </Else>
  </Choose>
 </Component>
-<Component name="reminders-header">
+<Component name="reminders-header" part={true}>
  <Arg name="title" type="string" default=""/>
  <Arg name="count" type="number"/>
  <html:div class="reminders-header">
@@ -38,7 +38,7 @@
   <pill accent={true} class="reminders-count" when={args.count != null}>{args.count}</pill>
  </html:div>
 </Component>
-<Component name="reminders-tiers">
+<Component name="reminders-tiers" part={true}>
  <Arg name="tiers" type="list" required={true}/>
  <Arg name="title" type="string" default=""/>
  <Arg name="showHeader" type="boolean" default={true}/>
@@ -58,7 +58,7 @@
   </html:div>
  </State>
 </Component>
-<Component name="reminder-tier">
+<Component name="reminder-tier" part={true}>
  <Arg name="label" type="string" required={true}/>
  <Arg name="open" type="string" default="groups"/>
  <Arg name="note" type="string" default=""/>
@@ -109,7 +109,7 @@
   </Choose>
  </collapsible>
 </Component>
-<Component name="reminder-tier-label">
+<Component name="reminder-tier-label" part={true}>
  <Arg name="label" type="string" required={true}/>
  <Arg name="note" type="string" default=""/>
  <Arg name="template" type="string" default=""/>
@@ -131,7 +131,7 @@
   </Else>
  </Choose>
 </Component>
-<Component name="reminder-group">
+<Component name="reminder-group" part={true}>
  <Arg name="name" type="string" required={true}/>
  <Arg name="path" type="string" default=""/>
  <Arg name="note" type="any"/>
@@ -162,7 +162,7 @@
   <Slot name="content"/>
  </collapsible>
 </Component>
-<Component name="reminder-task">
+<Component name="reminder-task" part={true}>
  <Arg name="text" type="string" required={true}/>
  <Arg name="path" type="string" required={true}/>
  <Arg name="indent" type="number" default={0}/>
@@ -188,7 +188,7 @@
   <html:span class="reminder-age" when={args.age != null && args.age >= 7}><html:span css:color={color} css:font-weight="bold">{"(" + args.age + " days old)"}</html:span></html:span>
  </html:div>
 </Component>
-<Component name="reminder-note-task">
+<Component name="reminder-note-task" part={true}>
  <Arg name="task" type="record" required={true}/>
  <Arg name="section" type="string" default=""/>
  <Arg name="showAges" type="boolean" default={false}/>
@@ -208,7 +208,7 @@
   </reminder-task>
  </State>
 </Component>
-<Component name="reminders-rows">
+<Component name="reminders-rows" part={true}>
  <Arg name="rows" type="list" default={list(null)}/>
  <Arg name="property" type="string" default=""/>
  <Arg name="title" type="string" default=""/>
@@ -228,7 +228,7 @@
   </Choose>
  </html:div>
 </Component>
-<Component name="reminder-rows">
+<Component name="reminder-rows" part={true}>
  <Arg name="rows" type="list" required={true}/>
  <Arg name="bind" type="record"/>
  <Arg name="badge" type="string" default=""/>
@@ -240,7 +240,7 @@
   <reminder-row row={row} at={index} bind={args.bind} badge={args.badge} badgeScale={args.badgeScale} progress={args.progress} progressIf={args.progressIf}/>
  </Each>
 </Component>
-<Component name="reminder-row">
+<Component name="reminder-row" part={true}>
  <Arg name="row" type="record" required={true}/>
  <Arg name="at" type="number" required={true}/>
  <Arg name="bind" type="record"/>
@@ -268,7 +268,7 @@
   </reminder-group>
  </State>
 </Component>
-<Component name="reminder-row-task">
+<Component name="reminder-row-task" part={true}>
  <Arg name="text" type="string" required={true}/>
  <Arg name="path" type="string" required={true}/>
  <Arg name="indent" type="number" default={0}/>
@@ -287,7 +287,7 @@
   </reminder-task>
  </State>
 </Component>
-<Component name="reminders-flat">
+<Component name="reminders-flat" part={true}>
  <Arg name="query" type="string" default=""/>
  <Arg name="title" type="string" default=""/>
  <Arg name="showHeader" type="boolean" default={true}/>

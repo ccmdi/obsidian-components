@@ -1,4 +1,4 @@
-<Component name="stat-card">
+<Component name="stat-card" part={true}>
  <Arg name="title" type="string" required={true}/>
  <Arg name="color" type="string" required={true}/>
  <Arg name="value" type="string" required={true}/>

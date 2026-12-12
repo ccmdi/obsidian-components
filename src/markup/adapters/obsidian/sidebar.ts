@@ -96,7 +96,7 @@ export async function chooseSidebar(app: App, composed: ComposedHost): Promise<v
         app,
         composed.libraries.modals,
         'Open Component in Sidebar',
-        catalogOf(composed.runtime.registry).filter(entry => entry.description),
+        catalogOf(composed.runtime.registry).filter(entry => entry.placeable),
     );
     if (!picked) return;
     const values = picked.args.some(arg => ['string', 'number', 'boolean'].includes(arg.type))

@@ -1,4 +1,4 @@
-<Component name="text-input">
+<Component name="text-input" part={true}>
  <Arg name="bind" type="record" required={true}/>
  <Arg name="class" type="string"/>
  <Arg name="placeholder" type="string"/>
@@ -7,7 +7,7 @@
   <On event="input"><Invoke command="std/commit" location={args.bind} operation="set" value={event.value}/><Invoke action={args.input}/></On>
  </html:input>
 </Component>
-<Component name="select-input">
+<Component name="select-input" part={true}>
  <Arg name="bind" type="record" required={true}/>
  <Arg name="options" type="list" required={true}/>
  <Arg name="class" type="string"/>

@@ -1,4 +1,4 @@
-<Component name="image">
+<Component name="image" part={true}>
  <Arg name="source" type="any" required={true}/>
  <Arg name="from" type="string" default=""/>
  <Arg name="class" type="string"/>

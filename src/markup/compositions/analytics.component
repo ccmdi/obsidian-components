@@ -1,4 +1,4 @@
-<Component name="analytics" title="Vault Analytics" icon="bar-chart-2">
+<Component name="analytics" title="Vault Analytics" icon="bar-chart-2" description="Display comprehensive vault analytics and insights">
  <Arg name="searchFolder" type="string" default=""/>
  <Arg name="colors" type="string" default="colorful"/>
  <Arg name="showTitle" type="boolean" default={true}/>
@@ -45,7 +45,7 @@
   </html:p>
  </Choose>
 </Component>
-<Component name="analytics-card">
+<Component name="analytics-card" part={true}>
  <Arg name="colors" type="string" required={true}/>
  <Arg name="color" type="string" required={true}/>
  <Arg name="title" type="string" required={true}/>
@@ -57,7 +57,7 @@
  <stat-card title={args.title} color={if(args.colors == "false", "var(--text-muted)", if(args.colors == "accent", "var(--color-accent)", args.color))}
   value={args.value ?? if(args.of > 0, round(args.share / args.of * 100), 0) + "%"} suffix={args.suffix} subtitle={args.subtitle}/>
 </Component>
-<Component name="analytics-section">
+<Component name="analytics-section" part={true}>
  <Arg name="title" type="string" required={true}/>
  <Arg name="items" type="list" required={true}/>
  <Arg name="template" type="string" required={true}/>

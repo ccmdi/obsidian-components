@@ -1,4 +1,4 @@
-<Component name="kanban" title="Kanban" icon="kanban">
+<Component name="kanban" title="Kanban" icon="kanban" description="Display a kanban board from notes with status frontmatter">
  <Arg name="items" type="list" required={true}/>
  <Arg name="statusProperty" type="string" default="status"/>
  <Arg name="dueDateProperty" type="string" default="dueDate"/>
@@ -63,7 +63,7 @@
   </html:div>
  </html:div>
 </Component>
-<Component name="kanban-card">
+<Component name="kanban-card" part={true}>
  <Arg name="row" type="record" required={true}/>
  <Arg name="due" type="string" required={true}/>
  <Arg name="showTags" type="boolean" required={true}/>

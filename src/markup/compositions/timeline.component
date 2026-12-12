@@ -33,7 +33,7 @@
   </Choose>
  </html:div>
 </Component>
-<Component name="timeline-day">
+<Component name="timeline-day" part={true}>
  <Arg name="path" type="string" required={true}/>
  <Arg name="date" type="string" required={true}/>
  <Arg name="label" type="string" required={true}/>
@@ -67,7 +67,7 @@
   </html:div>
  </State>
 </Component>
-<Component name="timeline-done">
+<Component name="timeline-done" part={true}>
  <Arg name="notes" type="list" required={true}/>
  <Each items={args.notes} as="note" key={note.path}>
   <html:div class="tasks-container tl-elsewhere">
@@ -79,7 +79,7 @@
   </html:div>
  </Each>
 </Component>
-<Component name="timeline-tasks">
+<Component name="timeline-tasks" part={true}>
  <Arg name="tasks" type="list" required={true}/>
  <Arg name="source" type="string" required={true}/>
  <Let name="footnote" value="\[\^[^\]]+\]"/>

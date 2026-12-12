@@ -1,4 +1,4 @@
-<Component name="meter">
+<Component name="meter" part={true}>
  <Arg name="percent" type="number"/>
  <Arg name="class" type="string" default=""/>
  <Let name="width" value={percent(max(0, min(100, args.percent)))}/>

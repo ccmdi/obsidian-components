@@ -1,4 +1,4 @@
-<Component name="pill">
+<Component name="pill" part={true}>
  <Arg name="accent" type="boolean" default={false}/>
  <Arg name="class" type="string" default=""/>
  <Arg name="tooltip" type="string"/>
