@@ -1,7 +1,5 @@
 # Built-in components
 
-Each one is a `.component` file in [`src/markup/compositions/`](../src/markup/compositions); its `Arg` lines are the arguments it takes. Everything more specific lives in [recipes](../recipes).
-
 | Call | What it is |
 |---|---|
 | `reminders` | Open tasks from matched notes, flat, tiered or from stored rows |
