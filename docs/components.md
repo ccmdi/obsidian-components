@@ -2,7 +2,7 @@
 
 ## In a note
 
-A component is a call inside a `component` code block. Arguments are attributes: text in quotes, anything else in braces.
+A component is a call inside a `component` code block. Similar to HTML, arguments are attributes. Text goes in quotes, anything else goes in braces.
 
 ````
 ```component
@@ -10,7 +10,7 @@ A component is a call inside a `component` code block. Arguments are attributes:
 ```
 ````
 
-A block can hold several calls, plain HTML (`html:div`, `html:p`, ...) and text. Braces take an expression: `{fm.progress}`, `{round(fm.read / fm.pages * 100)}`, `"by {fm.author}"` inside quotes.
+A block can hold several calls, plain HTML (`html:div`, `html:p`, ...) and text. Braces take expressions like `{fm.progress}`, `{round(fm.read / fm.pages * 100)}`, `"by {fm.author}"` inside quotes.
 
 - `fm.x` reads property `x` of the note the block is in, and the block redraws when it changes.
 - `host.path` is the path of that note.
@@ -67,22 +67,6 @@ The building blocks:
 The built-in components are written the same way, in [`src/markup/compositions/`](../src/markup/compositions). They're the best examples to copy from.
 
 Queries are Obsidian Bases: a base file and view (`Reading.base#Current`) or a filter (`file.inFolder("Daily")`). The plugin adds `WHERE`, `SUM` and `UNLESS` on top.
-
-## Checking components
-
-**Check components** in the command palette compiles every `component` block in the vault and every `.component` file in the components folder, against the components, functions, resources and commands that are installed right now. Nothing renders. A notice says how many problems it found, and a list shows each one at its file, line and column; a note's location opens the note there.
-
-It catches what's wrong no matter what the data is:
-
-- markup that doesn't parse or compile
-- a component, element, function, resource or command that doesn't exist
-- an argument the component doesn't have, a required one left out, or one of the wrong type when the value is written out (`progress="50"` on a number)
-- a name that isn't bound: a variable, a `Let` or `Read`, a slot parameter, `args.x` the definition doesn't declare, `state.x` with no `State`
-- markup in the wrong place: `Else` outside `Choose`, `Invoke` in a view, a `Slot` with no view argument, a definition in a note, components that call each other in a loop
-
-It can't see what depends on data: a value's type when it comes from a note or a resource, a `Call` whose component is computed, or what a resource or command does with its arguments. Those still show up as an error line on the block.
-
-From the Obsidian CLI or a script, `app.plugins.plugins.components.api.check()` returns the same problems as `{ file, line, column, message }`. Give it sources, `check([{ path, text }])`, to check a draft before writing it: a path ending in `.component` is read as a definition file, anything else as one block.
 
 ## Scripts and packages
 
