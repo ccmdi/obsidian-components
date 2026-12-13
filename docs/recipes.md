@@ -2,7 +2,7 @@
 
 A recipe is a folder in [`recipes/`](../recipes) that builds into one `.js` file. People drop that file into their vault's components folder and get its components.
 
-The folder is a package: markup for the components, CSS for their looks, and a little TypeScript for anything markup can't do on its own. Everything installs under one namespace, the folder's name.
+The folder is a package. It uses markup for the components, CSS for their looks, and a little TypeScript for anything markup can't do on its own. Everything installs under one namespace, the folder's name.
 
 ```
 recipes/discord/
@@ -47,8 +47,6 @@ export default recipe;
 - **resources** are live reads, used with `<Read name="x" from="presence" userId={args.userId}/>`. A resource publishes a new answer whenever what it reads changes.
 - **commands** run on `<Invoke command="..."/>` inside an `On`.
 - **elements** make a DOM node the markup can't, like a canvas a library draws into.
-
-Leave out what you don't need. The gym recipe only adds one function.
 
 For anything over the network, [`remote.ts`](../recipes/remote.ts) gives a polled read through Obsidian's `requestUrl` (GitHub uses it).
 
